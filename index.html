@@ -257,7 +257,7 @@ th,td{padding:5px;border-bottom:1px solid #b9c6dc29}
 #actions #hint[aria-haspopup=dialog]{border-color:var(--aqua);color:var(--aqua)}
 #inviteText{display:block;background:#fff1d1;color:var(--ink);border:1px dashed #b78d57;border-radius:10px;width:100%;padding:12px;resize:none;font:16px/1.42 system-ui;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #inviteText:focus-visible,#practiceLink:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
-#copyInvite{width:100%;margin-top:15px;font-size:17px}
+#copyInvite,#dailyShare{width:100%;margin-top:15px;font-size:17px}
 #detail #inviteStatus{margin:14px 0 0;text-align:center;color:var(--aqua);font-size:14px}
 #practiceLink{display:block;padding:14px 0 6px;color:var(--gold);text-decoration:underline;text-underline-offset:3px;line-height:1.5}
 </style>
@@ -273,8 +273,38 @@ th,td{padding:5px;border-bottom:1px solid #b9c6dc29}
 <meta property="og:image:alt" content="Maple the fox with a sealed letter and the midnight train">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Nightpost Express","alternateName":"午夜邮车","description":"Find the missing letters by counting true clues across 36 train stations and three daily puzzles.","url":"https://newpapachang-cell.github.io/nightpost-express/","image":"https://newpapachang-cell.github.io/nightpost-express/cover.png","genre":"Logic puzzle","gamePlatform":"Web browser","inLanguage":["en","zh-CN"],"isAccessibleForFree":true}</script>
+<noscript><style>
+    #shell{display:none}
+    #paperRoute{margin:0 auto;padding:24px;max-width:38rem;text-align:left;line-height:1.6}
+    #paperRoute h2{color:var(--gold);font:700 26px/1.2 var(--serif)}
+    #paperRoute summary,#paperRoute a{color:var(--aqua);cursor:pointer;padding:8px 0}
+    #paperRoute ol{padding-inline-start:1.6em}
+    #paperRoute section{border-top:1px solid #52617a;margin-top:28px}
+  </style></noscript>
 </head>
 <body>
+<noscript>
+<article id="paperRoute">
+  <h2>Nightpost Express</h2>
+  <p>One letter, four cars. Which car holds the letter if exactly two clerks are right?</p>
+  <ol><li>Maple thinks it’s in A or D.</li><li>Hugo thinks it’s in A or B.</li><li>Pip says D is empty.</li></ol>
+  <details><summary>Check your reasoning</summary>
+    <p>Only Maple would be right in D. That rules out D, so Pip must be right. In A both other clerks agree, and in C both are wrong. Only B gives exactly two true clues.</p>
+  </details>
+  <p><a href="./extras/Nightpost-Express-Sampler.pdf">Print 14 more puzzles with answers</a></p>
+  <p>Enable JavaScript for 36 stations and three new puzzles a day.</p>
+  <section lang="zh-CN">
+    <h2>午夜邮车</h2>
+    <p>一封信藏在 A、B、C、D 四节车厢中的一节。恰好两人说真话，信在哪儿？</p>
+    <ol><li>阿枫说在 A 或 D。</li><li>咕咕说在 A 或 B。</li><li>米粒说 D 里没有信。</li></ol>
+    <details><summary>展开看推理</summary>
+      <p>信在 D 时只有阿枫说对，所以排除 D，米粒一定说对了。信在 A 时另两人都对，在 C 时都错，只有在 B 才刚好两人说对。</p>
+    </details>
+    <p><a href="./extras/Nightpost-Express-Sampler.pdf">下载 14 道英文推理题和答案</a></p>
+    <p>启用 JavaScript 就能玩 36 站闯关和每日三题。</p>
+  </section>
+</article>
+</noscript>
 <main id="shell">
 <header>
   <div class="title"><svg width="48" height="38" viewBox="0 0 60 42" aria-hidden="true"><g fill="#ffcf78"><path d="M0 11h13v4H4zm4 8h9v4H8zm4 8h5v4H12zM60 11H47v4h9zm-4 8h-9v4h5zm-4 8h-5v4h1z"/><path d="M30 0l2 5 5 1-5 2-2 5-2-5-5-2 5-1z"/><rect x="15" y="13" rx="3" width="30" height="22"/></g><path d="M16 15l14 11 14-11M16 33l10-10m18 10L34 23" fill="none" stroke="#16213a" stroke-width="2"/></svg><span id="brand"></span></div>
@@ -943,10 +973,15 @@ function panorama(level){
     const ask=daily?t('来试试今天的挑战！题目按设备日期刷新。','Can you solve all three? Puzzles refresh daily on your device.'):
       room.needed===2?t('不用提示，你能找出两封信吗？','Can you find both letters without a hint?'):
       t('不用提示，你能找到这封信吗？','Can you find the missing letter without a hint?');
-    const text=$('brand').textContent+' · '+label+'\n'+ask+'\n'+link;
-    dialog(t('邀友挑战','Share a challenge'),
+    const complete=daily&&score.daily.every(Boolean);
+    const stars=score.daily.filter(x=>x===2).length;
+    const stamp=score.daily.map(x=>x===2?'★':'✓').join(' ');
+    const text=$('brand').textContent+' · '+label+
+      (complete?' · '+day+'\n'+stamp+'  '+t('一次答对且没用提示 '+stars+'/3',stars+'/3 first try, no hints'):'')+
+      '\n'+ask+'\n'+link;
+    dialog(complete?t('分享每日成绩','Share daily results'):t('邀友挑战','Share a challenge'),
       '<textarea id="inviteText" rows="5" readonly spellcheck="false"></textarea>'+
-      '<button class="primary" id="copyInvite">'+t('复制挑战','Copy challenge')+'</button>'+
+      '<button class="primary" id="copyInvite">'+(complete?t('复制成绩与挑战','Copy results and challenge'):t('复制挑战','Copy challenge'))+'</button>'+
       '<p role="status" id="inviteStatus">'+t('不含答案。复制后可发给朋友。','No spoilers. Paste it into a message to a friend.')+'</p>'+
       '<a id="practiceLink" target="_blank" rel="noopener" href="./extras/?lang='+locale+'#practice">'+
       t('免费加题 · 破译一封信 ↗','Bonus puzzle · Decode a letter ↗')+'</a>');
@@ -955,6 +990,7 @@ function panorama(level){
     field.setAttribute('aria-label',t('挑战内容','Challenge text'));
     field.style.height='auto';
     field.style.height=(field.scrollHeight+3)+'px';
+    if(complete)$('copyInvite').focus({preventScroll:true});
     $('copyInvite').onclick=async()=>{
       try{
         await navigator.clipboard.writeText(text);
@@ -980,6 +1016,15 @@ function panorama(level){
       extra.style.cssText='display:block;padding:13px 0;color:#ffe09c;text-align:center;text-decoration:underline;text-underline-offset:3px';
       extra.textContent=t('免费加题 · 破译一封信 ↗','Bonus puzzle · Decode a letter ↗');
       $('detail').append(extra);
+    }
+    if(route==='daily'&&done===a.length){
+      const share=document.createElement('button');
+      share.id='dailyShare';
+      share.className='primary';
+      share.textContent=t('分享每日成绩','Share daily results');
+      share.setAttribute('aria-haspopup','dialog');
+      share.onclick=invite;
+      $('detail').querySelector('.map').after(share);
     }
     $('detail').querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{$('panel').close();enter(+b.dataset.slot)});
   }
