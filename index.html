@@ -251,7 +251,13 @@ th,td{padding:5px;border-bottom:1px solid #b9c6dc29}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 
-#shell[inert] .puff{animation-play-state:paused}</style>
+#shell[inert] .puff{animation-play-state:paused}#actions #hint[aria-haspopup=dialog]{border-color:var(--aqua);color:var(--aqua)}
+#inviteText{display:block;background:#fff1d1;color:var(--ink);border:1px dashed #b78d57;border-radius:10px;width:100%;padding:12px;resize:none;font:16px/1.42 system-ui;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#inviteText:focus-visible,#practiceLink:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+#copyInvite{width:100%;margin-top:15px;font-size:17px}
+#detail #inviteStatus{margin:14px 0 0;text-align:center;color:var(--aqua);font-size:14px}
+#practiceLink{display:block;padding:14px 0 6px;color:var(--gold);text-decoration:underline;text-underline-offset:3px;line-height:1.5}
+</style>
 <meta name="description" content="Find the missing mail on a midnight train. Count the true clues in 36 logic puzzles and three daily challenges. Play free in English or 简体中文.">
 <meta name="theme-color" content="#0c192f">
 <link rel="canonical" href="https://newpapachang-cell.github.io/nightpost-express/">
@@ -905,7 +911,11 @@ function panorama(level){
       live.textContent=t('读完证词，点选上方一节车厢','Read the clues, then pick a numbered car above.');
     }
     $('hint').innerHTML=icon('M9 18v-2a7 7 0 1 1 6 0v2zM10 21h4')+t('提示','Hint');
-    $('hint').disabled=found||misses.length===room.choices.length-1;
+    $('hint').disabled=!found&&misses.length===room.choices.length-1;
+    if(found){
+      $('hint').innerHTML=icon('M12 15V3M7 8l5-5 5 5M5 12H3v9h18v-9h-2')+t('邀友挑战','Share');
+      $('hint').setAttribute('aria-haspopup','dialog');
+    }else $('hint').removeAttribute('aria-haspopup');
     $('chart').innerHTML=icon('M4 4h16v16H4zM4 10h16M4 15h16M10 4v16')+t('推理表','Notes');
     $('go').textContent=found?(idx===score[route].length-1?t('查看成绩','View results'):t('下一站','Next stop')):t('核对答案','Check answer');
     $('go').disabled=!found&&(selected.length<room.needed||bad>=0 ||misses.includes(activeChoice()));
@@ -916,6 +926,35 @@ function panorama(level){
     $('close').setAttribute('aria-label',t('关闭','Close'));
     $('panel').showModal();
     $('panel').scrollTop=0;
+  }
+  function invite(){
+    const daily=route==='daily';
+    const link="https://newpapachang-cell.github.io/nightpost-express/"+(daily?'?daily=1':'?station='+(idx+1));
+    const label=daily?t('每日三题','Daily 3'):t('第 '+(idx+1)+' 站','Station '+(idx+1));
+    const ask=daily?t('来试试今天的挑战！题目按设备日期刷新。','Can you solve all three? Puzzles refresh daily on your device.'):
+      room.needed===2?t('不用提示，你能找出两封信吗？','Can you find both letters without a hint?'):
+      t('不用提示，你能找到这封信吗？','Can you find the missing letter without a hint?');
+    const text=$('brand').textContent+' · '+label+'\n'+ask+'\n'+link;
+    dialog(t('邀友挑战','Share a challenge'),
+      '<textarea id="inviteText" rows="5" readonly spellcheck="false"></textarea>'+
+      '<button class="primary" id="copyInvite">'+t('复制挑战','Copy challenge')+'</button>'+
+      '<p role="status" id="inviteStatus">'+t('不含答案。复制后可发给朋友。','No spoilers. Paste it into a message to a friend.')+'</p>'+
+      '<a id="practiceLink" target="_blank" rel="noopener" href="./extras/?lang='+locale+'#practice">'+
+      t('免费加题 · 破译一封信 ↗','Bonus puzzle · Decode a letter ↗')+'</a>');
+    const field=$('inviteText'),status=$('inviteStatus');
+    field.value=text;
+    field.setAttribute('aria-label',t('挑战内容','Challenge text'));
+    field.style.height='auto';
+    field.style.height=(field.scrollHeight+3)+'px';
+    $('copyInvite').onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(text);
+        status.textContent=t('已复制，可以发给朋友了。','Copied! Ready to send.');
+      }catch{
+        if(field.isConnected&&$('panel').open){field.focus();field.select()}
+        status.textContent=t('请按 Ctrl+C、⌘C 或长按上方文字复制。','Press Ctrl+C or ⌘C, or touch and hold the text to copy.');
+      }
+    };
   }
   function map(){
     mergeProgress();
@@ -966,7 +1005,7 @@ function panorama(level){
   $('lang').onclick=()=>{locale=t('en','zh');save('lang');render()};
   $('sound').onclick=()=>{sound=!sound;syncAudio();chime(660,880);save('sound');render()};
   $('help').onclick=help;$('stage').onclick=map;
-  $('go').onclick=verify;$('hint').onclick=clue;$('chart').onclick=chart;
+  $('go').onclick=verify;$('hint').onclick=()=>found?invite():clue();$('chart').onclick=chart;
   $('trail').onclick=()=>swap('trail');$('daily').onclick=()=>swap('daily');
   document.addEventListener('click',e=>{
     if(!e.target.closest?.('#shell,#panel'))return;
@@ -991,6 +1030,14 @@ function panorama(level){
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden&&!locks.size)refreshDay();
   });
+  // A challenge chooses an initial puzzle. Merely opening one never writes to the save.
+  const query=new URLSearchParams(location.search);
+  const requested=query.getAll('station'),dailyLinks=query.getAll('daily');
+  if(requested.length===1&&!dailyLinks.length&&/^(?:[1-9]|[12]\d|3[0-6])$/.test(requested[0])){
+    idx=Number(requested[0])-1;
+  }else if(!requested.length&&dailyLinks.length===1&&dailyLinks[0]==='1'){
+    route='daily';idx=station();
+  }
   enter(idx);
   $('boarding')?.remove();
   running=true;lock('boot',false);

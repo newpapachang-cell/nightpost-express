@@ -8,6 +8,12 @@
 <title>Free train logic puzzles and downloads · Nightpost Express</title>
 <meta name="description" content="Try a missing-letter puzzle, print 14 free logic puzzles with solutions, or download Nightpost Express to play all 36 stations offline.">
 <link rel="icon" href="../fox.svg">
+<link rel="canonical" href="https://newpapachang-cell.github.io/nightpost-express/extras/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Which train car holds the letter? Free logic puzzles">
+<meta property="og:description" content="Check the clerks’ clues, try a puzzle and print 14 free cases with solutions.">
+<meta property="og:image" content="https://newpapachang-cell.github.io/nightpost-express/cover.png">
+<meta name="twitter:card" content="summary_large_image">
 <script>
   function language(zh) {
     document.documentElement.lang = zh ? 'zh-CN' : 'en';
@@ -75,6 +81,10 @@ p{color:var(--dim);margin:12px 0 22px;max-width:47ch}
 .followup{display:flex;flex-direction:column;align-items:flex-start;margin-top:14px}
 .followup a{color:var(--gold);line-height:1.7}
 .followup small{color:var(--dim)}
+.pair-card{display:flex;align-items:center;gap:14px;padding-top:15px;margin-top:14px;border-top:1px solid var(--rule)}
+.pair-card img{display:block;width:66px;border-radius:5px;border:1px solid #7492ad;flex:none}
+.pair-card .text{color:var(--gold);line-height:1.5;display:flex}
+.pair-card small{color:var(--dim);display:block}
 .practice h3{font:700 clamp(23px,2.6vw,32px)/1.2 var(--serif);margin:10px 0}
 .practice p{margin:0;max-width:none}
 .claims{margin:18px 0 0;padding:6px 14px;list-style:none;background:#fff4da;color:var(--ink);border-radius:9px}
@@ -155,10 +165,11 @@ footer{border-top:1px solid var(--rule);border-bottom:none;font-size:14px;color:
   <section class="hero">
     <div>
       <div class="tag"><span aria-hidden="true">✦</span><span class="en">Nightpost Express</span><span class="zh">午夜邮车 · 随车邮包</span></div>
-      <h1><span class="en">Free downloads</span><span class="zh">免费下载</span></h1>
+      <h1><span class="en">Free train logic puzzles</span><span class="zh">免费列车推理题</span></h1>
       <p class="en">Which train car holds the missing mail? Try 14 puzzles on paper or take the whole journey offline.</p>
       <p class="zh">丢失的信藏在哪节车厢？打印 14 道推理题，或下载离线版，走完 36 站。</p>
       <a href="../" class="link play"><span class="en">Play in browser</span><span class="zh">在线玩游戏</span><span aria-hidden="true">→</span></a>
+      <a class="text" style="padding:0 12px;color:var(--mint)" href="#practice"><span class="en">Try one clue puzzle ↓</span><span class="zh">先试一道例题 ↓</span></a>
     </div>
     <div class="postcard">
       <img src="../cover.png" width="1920" height="1080" alt="" fetchpriority="high">
@@ -224,6 +235,11 @@ footer{border-top:1px solid var(--rule);border-bottom:none;font-size:14px;color:
       <div class="followup">
         <a class="text" href="https://papachang.gumroad.com/the-midnight-transfer" target="_blank" rel="noopener noreferrer"><span class="en">Next free puzzle · The Midnight Transfer ↗</span><span class="zh">下一道免费题 · 午夜转车 ↗</span></a>
         <small><span class="en">Two letters, four clerks. Includes a hint and solution on Gumroad.</span><span class="zh">两封信，四名邮递员。Gumroad 英文版，附提示和解答。</span></small>
+      </div>
+      <div class="pair-card">
+        <img src="./midnight-transfer.png" width="66" height="99" alt="" loading="lazy">
+        <div><a class="text" href="./midnight-transfer.png" download><span class="en">Save the puzzle card ↓</span><span class="zh">保存双信挑战图 ↓</span></a>
+        <small><span class="en">Challenge a friend. Scan the code together for the solution.</span><span class="zh">把英文题图发给朋友，猜完再一起扫码看解答。</span></small></div>
       </div>
     </div>
   </div>
