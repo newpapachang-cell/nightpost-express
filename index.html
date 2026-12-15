@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>Nightpost Express · 午夜邮车</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffd58c;--blue:#0e1c33;--aqua:#79e7cd;--text:#fff0ce;--ink:#162a41;--serif:Georgia,'Times New Roman','Songti SC',SimSun,serif;}
+body{margin:0;min-height:100svh;display:grid;align-items:center;color:var(--text);background:#091526;font:600 16px/1.4 system-ui,"Microsoft YaHei",sans-serif;text-align:center}
+button{font:inherit;color:inherit;cursor:pointer;background:none;touch-action:manipulation;border:0;padding:0;transition:color .15s,transform .15s,background .15s}
+button:focus-visible{outline:3px solid #67f2eb;outline-offset:3px}
+button:hover:enabled{color:white}
+button:active:enabled{transform:translateY(2px)}
+button:disabled{cursor:default}
+#shell{width:100%;max-width:1800px;overflow:hidden;margin:auto;position:relative;background:#10203a}
+header{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:8px;padding:0 4%;height:clamp(53px,8svh,80px);background:#0c192f;border-bottom:1px solid #f6cd8344}
+.title,.tools,nav,#actions,#ticketline,.person{display:flex;align-items:center;justify-content:center}
+.title{justify-self:start;font:italic 700 clamp(18px,2.1vw,34px)/1 var(--serif);color:var(--gold);gap:9px;white-space:nowrap;letter-spacing:-.6px}
+:lang(zh) .title{font:900 clamp(18px,2vw,27px)/1 system-ui,'Microsoft YaHei',sans-serif;letter-spacing:3px}
+.tools{justify-self:end;gap:10px}
+.tools button,nav{border:1px solid #52617a;background:#172943;border-radius:32px;min-width:37px;font-size:15px;line-height:1;height:37px;display:inline-flex;align-items:center;justify-content:center}
+#lang{font-size:13px;padding:0 9px}
+#sound svg{width:20px;height:20px}
+nav{height:40px;gap:2px;padding:3px}
+nav button{height:100%;padding:0 20px;border-radius:30px;font-size:14px;color:#c1cfe2}
+nav [aria-pressed=true],nav [aria-pressed=true]:hover:enabled{color:var(--ink);background:var(--gold)}
+#hero{height:clamp(290px,45svh,555px);position:relative;isolation:isolate}
+#sky,#sky:after{position:absolute;inset:0;z-index:-2}
+#sky:after{content:"";background:radial-gradient(ellipse 26% 50% at 50% 25%,#10183770,transparent);z-index:0}
+#sky svg{display:block}
+#objective{position:relative;padding:clamp(13px,2.2svh,30px) 0 0;text-shadow:0 2px 6px #071a31}
+#stage{display:inline-flex;align-items:center;gap:9px;color:var(--gold);font-size:clamp(12px,1.6svh,16px);font-weight:750;letter-spacing:1.8px;text-transform:uppercase}
+#stage:before,#stage:after{content:"";display:inline-block;width:35px;height:1px;background:#eec87e99}
+h1{font:700 clamp(33px,min(4.1vw,5.8svh),66px)/1.14 var(--serif);letter-spacing:-.8px;margin:5px 0;color:#fff4d6}
+:lang(zh) h1{font-family:system-ui,"Microsoft YaHei",sans-serif;letter-spacing:3px;font-size:clamp(29px,min(3.8vw,5svh),54px)}
+#rule{font-size:clamp(16px,2.3svh,24px);line-height:1.5;color:#f7f3e7}
+#rule b{color:#ffe190;font-weight:850;border-bottom:2px solid #ffc45f}
+#track{position:absolute;bottom:0;left:0;width:100%;height:16px;border-top:4px solid #8193a3;background:repeating-linear-gradient(90deg,#071927 0 18px,#504350 19px 30px,#282232 31px 33px);box-shadow:0 -3px #394756,inset 0 5px #030e2099}
+#train{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:min(92%,calc(var(--length) * .119vw),calc(var(--length) * .139svh));display:flex;align-items:flex-end}
+.loco{position:relative;flex:242}
+.coach{flex:156;display:block;position:relative;min-width:0;transform-origin:bottom}
+.loco svg,.coach svg{display:block;width:100%;height:auto;overflow:visible}
+.coach:hover:enabled,.coach.chosen,.coach.found{transform:translateY(-5px);filter:drop-shadow(0 0 7px #ffd269aa)}
+.coach.wrong{opacity:.72}
+.coach.chosen:after,.coach.found:after{content:"♦";color:#ffdf78;position:absolute;top:-18%;left:50%;transform:translateX(-50%);font-size:clamp(18px,3.5svh,35px);text-shadow:0 1px 5px #132749}
+.coach.found:after{color:#88ffdd}
+.puff{animation:drift 4.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%;opacity:0}
+@keyframes drift{0%{transform:scale(.2)}20%{opacity:.6}to{transform:translate(85px,-66px) scale(1.75);opacity:0}}
+#desk{background:radial-gradient(ellipse 70% 95% at 50% 0,#234360,transparent),#0c192f;min-height:clamp(300px,47svh,560px);padding:clamp(12px,2.1svh,33px) 3vw clamp(18px,3.5svh,47px);border-top:2px solid #b8894e}
+#ticketline{gap:12px;margin:auto auto clamp(12px,2.1svh,29px);font-weight:750;color:#eac68b;text-transform:uppercase;letter-spacing:2.5px;font-size:12px}
+#ticketline:before,#ticketline:after{content:"";height:1px;width:clamp(40px,15vw,250px);background:linear-gradient(90deg,transparent,#ecc78688)}
+#ticketline:after{transform:scaleX(-1)}
+#witnesses{display:grid;margin:auto;width:min(100%,calc(var(--m) * 349px));grid-template-columns:repeat(var(--m),1fr);gap:clamp(7px,1.25vw,18px)}
+.ticket{position:relative;display:flex;flex-direction:column;justify-content:center;padding:clamp(9px,1.75svh,23px) 10px;color:var(--ink);background:radial-gradient(circle at left 63%,#162c45 6px,transparent 6.7px),radial-gradient(circle at right 63%,#162c45 6px,transparent 6.7px),linear-gradient(115deg,#fff6d9,#f6e7c8);border-radius:10px;box-shadow:inset 0 0 0 4px #ffefcc,inset 0 0 0 5px #9e672949,0 5px 0 #07132650}
+.person{gap:11px;line-height:1;text-align:left}
+.person svg{width:clamp(48px,min(6vw,7.8svh),101px);height:auto;flex-shrink:0}
+.person small{display:block;color:#9e523d;font-size:10px;line-height:1.8;text-transform:uppercase;letter-spacing:1.5px}
+.person strong{font:700 clamp(17px,1.5vw,24px)/1.1 var(--serif)}
+.quote{border-top:1.5px dashed #b18c5e99;padding-top:clamp(7px,1.35svh,17px);margin:clamp(7px,1.35svh,17px) 4px 0;display:flex;justify-content:center;align-items:center;flex:1;font-size:clamp(16px,min(1.6vw,2.45svh),25px);line-height:1.25}
+.dense .quote{font-size:clamp(15px,min(1.4vw,2.2svh),21px)}
+.dense .person{gap:6px}
+.ticket.yes{background:#c9f5d8}.ticket.no{background:#f7d7bd}
+.ticket.yes small{color:#14614a}.ticket.no small{color:#a2321e}
+#live{font-size:clamp(14px,2svh,21px);color:#c6d5e4;min-height:clamp(48px,7.4svh,94px);padding:7px 0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#live.good{color:var(--aqua)}#live.retry{color:#ffc880}
+#actions{gap:16px}
+#actions button,.primary{height:clamp(43px,6.3svh,65px);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(15px,2svh,21px);font-weight:750}
+#actions button:not(#go){width:clamp(120px,14vw,190px);background:#162c46;color:#e9d8b7;border:1px solid #49617b}
+#actions button svg{width:21px;flex-shrink:0}
+#actions button:hover:enabled,.primary:hover:enabled{filter:brightness(1.1)}
+#actions #go,.primary{font-size:clamp(16px,2.4svh,26px);width:clamp(190px,24vw,330px);color:#272337;background:linear-gradient(#ffe3a3,#ffb658);box-shadow:inset 0 2px #fff0ba,0 4px #ad5626,0 7px 0 #071327}
+#actions button:disabled{opacity:.48}
+#actions #go:disabled{opacity:.76}
+dialog{position:relative;border:1px solid #af8354;border-radius:22px;max-width:min(92vw,550px);width:96%;max-height:89svh;background:#112741;color:#fff0cc;box-shadow:0 20px 80px #030a16a0;padding:25px}
+dialog::backdrop{background:#031225be;backdrop-filter:blur(3px)}
+#close{float:right;font-size:25px;width:32px;height:32px;line-height:1}
+h2{font-family:var(--serif);font-size:26px;margin:0 0 18px;padding-left:25px}
+#detail p{font-size:16px;color:#d8e2ec;line-height:1.55;text-align:left}
+#detail b{color:var(--gold)}
+.map{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.map button{background:#263e56;min-height:42px;border-radius:8px}
+.map button.passed{background:#14655f}.map button.current{border:2px solid var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:5px;border-bottom:1px solid #b9c6dc29}
+.hit{color:#81e1c2;background:#19544e}.bad{color:#efab8a}
+@media (min-width:761px) and (max-height:620px){
+  header{height:43px}.tools button,nav{height:32px;font-size:12px}.title svg{width:36px}
+  #hero{height:45svh;min-height:184px}#objective{padding:4px 0}h1,:lang(zh) h1{font-size:clamp(23px,5.4svh,30px);margin:0}#rule{font-size:15px}
+  #train{width:min(92%,calc(var(--length)*.14svh))}
+  #desk{min-height:0;padding:11px 3vw 15px}
+  #ticketline{display:none}
+  .ticket{padding:7px}.person svg{width:43px}.person small{font-size:9px}.person strong{font-size:16px}
+  .quote,.dense .quote{font-size:14px;margin-top:5px;padding-top:5px;min-height:27px}
+  #live{min-height:37px;padding:4px;font-size:14px}
+  #actions button,#actions #go{height:37px;font-size:15px}
+}
+@media(max-width:760px){
+  header{height:55px;display:flex;justify-content:space-between;padding:0 3%}.title{font-size:17px}.title svg{width:32px}
+  .tools{gap:5px}.tools button{min-width:32px;height:32px}
+  nav button{padding:0 10px;font-size:12px}nav{height:35px}
+  #hero{height:clamp(233px,35svh,320px)}
+  #train{width:99%}
+  #desk{padding:12px 3vw 22px;min-height:0}
+  #witnesses{grid-template-columns:1fr;gap:7px;max-width:550px}
+  .ticket{display:grid;grid-template-columns:37% 63%;align-items:center;min-height:64px;padding:6px 11px}
+  .person{justify-content:flex-start;gap:5px}
+  .person svg{width:min(12vw,54px)}
+  .person strong{font-size:16px}.person small{font-size:9px;letter-spacing:1px}
+  .quote,.dense .quote{margin:0 0 0 3px;border-top:0;border-left:1px dashed #b18c5e99;min-height:37px;text-align:left;justify-content:flex-start;padding:3px 3px 3px 12px;font-size:clamp(15px,4vw,18px)}
+  #ticketline{font-size:11px;margin-bottom:11px}
+  #live{font-size:14px;padding:8px 0;min-height:52px}
+  #actions{gap:9px}#actions button:not(#go){width:23%;gap:3px;font-size:13px}
+  #actions #go{width:45%;font-size:15px}#actions button{height:46px;border-radius:11px}
+  #actions button svg{width:17px}#stage{font-size:12px}
+  #rule{font-size:16px}h1{font-size:clamp(26px,7.1vw,35px);margin:5px 0}
+  #sky svg{width:135%;margin-left:-19%}
+  #objective{padding-top:14px}
+  #train:has(.coach:nth-child(6)){width:116%;left:43%}
+  #train:has(.coach:nth-child(7)){width:120%;left:40%}
+  .coach{min-height:51px;display:flex;align-items:flex-end}
+  .coach.chosen:after,.coach.found:after{top:-31%}
+}
+@media(max-width:555px){
+ #lang{white-space:nowrap;padding:0 5px;flex-shrink:0}
+  .title{font-size:17px;gap:4px}.title svg{width:33px}header{height:83px;position:relative;align-items:flex-start;padding-top:7px}
+  header nav{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:max-content}nav button{padding:0 18px}
+  #hero{height:clamp(199px,28svh,249px)}
+  #train{width:113%;left:43%}
+  #desk:has(.dense) #ticketline{display:none}
+  .dense .ticket{min-height:55px;padding:4px 9px}
+  .dense .person svg{width:42px}
+  #desk:has(.dense) #live{min-height:45px}
+  #actions button:not(#go){width:25%}
+}
+@media(max-width:370px){.person svg{width:35px}.person strong{font-size:14px}.ticket{padding:6px}.tools{gap:3px}.title svg{width:27px}.title{font-size:15px}#actions button svg{display:none}}
+@media(max-width:760px){
+ body{align-items:start;background:#0c192f}
+ #sky svg{width:100%;margin:0}
+ #train,#train:has(.coach:nth-child(6)),#train:has(.coach:nth-child(7)){width:min(99%,calc(var(--length)*.085svh));left:50%}
+ :lang(zh) h1,h1{font-size:clamp(21px,6.6vw,33px);letter-spacing:0}
+ #hero{height:clamp(193px,27svh,295px)}
+ #actions button{min-height:43px}
+ #desk{padding-bottom:35px}
+}
+@media(max-width:555px) and (min-height:790px){
+ #hero{height:29.5svh}
+ #desk:not(:has(.dense)) .ticket{min-height:9.4svh}
+ #desk:not(:has(.dense)){padding-top:22px}
+ #desk:not(:has(.dense)) #live{min-height:8.5svh}
+ .dense .ticket{min-height:7.35svh}
+ #objective{padding-top:3svh}
+}
+@media(min-width:761px) and (max-aspect-ratio:1/1) {
+ header{height:7svh;padding:0 3%}
+ .title{font-size:2.75vw}.title svg{width:5vw}
+ nav{height:4svh}.tools button{height:4svh;min-width:4svh}
+ nav button,.tools button,#lang{font-size:1.8vw}
+ #hero{height:32svh;min-height:0;max-height:none}
+ h1,:lang(zh) h1{font-size:5.8vw}
+ #rule{font-size:3vw}#stage{font-size:2vw}
+ #desk{min-height:61svh}
+ #ticketline{font-size:1.9vw}
+ #witnesses{width:88%;grid-template-columns:1fr;gap:1.2svh}
+ .ticket{display:grid;grid-template-columns:35% 65%;min-height:10.8svh;padding:1svh 2vw;align-items:center}
+ .dense .ticket{min-height:6.8svh;padding:.55svh 2vw}
+ .person{justify-content:flex-start;gap:1.7vw}
+ .person svg{width:11vw}.dense .person svg{width:8vw}
+ .person small{font-size:1.6vw}.person strong{font-size:3vw}
+ .quote,.dense .quote{margin:0;border-left:2px dashed #b18c5e99;border-top:0;justify-content:start;text-align:left;padding:2vw 0 2vw 3vw;font-size:2.8vw}
+ #live{font-size:2.3vw;min-height:7svh}
+ #actions button,#actions button:not(#go),#actions #go{font-size:2.6vw;height:6svh;width:23%}
+ #actions #go{width:37%}#actions button svg{width:3vw}
+}
+/* A short landscape frame still needs the train and the action row in view. */
+@media (orientation:landscape) and (min-width:540px) and (max-width:760px),
+       (orientation:landscape) and (min-width:761px) and (max-height:450px){
+ header{display:flex;align-items:center;justify-content:space-between;position:static;height:40px;padding:0 2%}
+ .title,:lang(zh) .title{font-size:16px;gap:4px}.title svg{width:29px}
+ header nav{position:static;transform:none;width:auto;height:33px}
+ nav button{padding:0 10px;font-size:12px}.tools{gap:5px}.tools button{height:32px;min-width:32px}
+ #hero{height:clamp(125px,100svh - 232px,46svh);min-height:0}
+ #objective{padding:4px 0 0;line-height:1.1}
+ #stage{font-size:11px;letter-spacing:1px}
+ :lang(zh) h1,h1{font-size:clamp(19px,5.2svh,26px);margin:2px 0;letter-spacing:0}
+ #rule{font-size:14px;line-height:1.3}
+ #track{height:10px}
+ #train,#train:has(.coach:nth-child(6)),#train:has(.coach:nth-child(7)){width:min(95%,calc(var(--length)*.126svh));left:50%;bottom:10px}
+ .coach{min-height:0}.coach.chosen:after,.coach.found:after{top:-20%;font-size:14px}
+ #ticketline{display:none}
+ #desk{min-height:0;padding:8px 1.5vw 10px}
+ #witnesses{max-width:none;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:6px}
+ .ticket,.dense .ticket{display:flex;min-height:0;padding:6px 7px}
+ .person,.dense .person{gap:5px;justify-content:center}
+ .person svg,.dense .person svg{width:clamp(30px,8svh,44px)}
+ .person strong{font-size:14px}.person small{letter-spacing:.5px;line-height:1.25;font-size:9px}
+ .quote,.dense .quote{margin:4px 0 0;padding:4px 0 0;border:0;border-top:1px dashed #b18c5e99;font-size:clamp(12px,2vw,14px);min-height:33px;line-height:1.15;justify-content:center;text-align:center}
+ #live,#desk:has(.dense) #live{min-height:37px;font-size:13px;line-height:1.2;padding:3px 1px}
+ #actions button,#actions #go{height:38px;min-height:38px;font-size:14px}
+}
+@media (orientation:landscape) and (min-width:540px) and (max-height:414px){
+ #objective{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:12px;row-gap:4px}
+ #stage:before,#stage:after{display:none}
+ #rule{grid-column:1/-1}
+ #hero{height:clamp(105px,100svh - 220px,46svh)}
+ #train,#train:has(.coach:nth-child(6)),#train:has(.coach:nth-child(7)){width:min(95%,calc(var(--length)*clamp(.32px, .38svh - .95px, .127svh)))}
+ .coach.chosen:after,.coach.found:after{display:none}
+}
+@media (orientation:landscape) and (min-width:540px) and (max-height:348px){
+ #hero{height:calc(100svh - 214px)}
+ header{height:35px}#objective{row-gap:1px;padding-top:1px}
+ #desk{padding-top:5px}
+ #train,#train:has(.coach:nth-child(6)),#train:has(.coach:nth-child(7)){width:calc(var(--length)*.095svh)}
+ .coach:hover:enabled,.coach.chosen,.coach.found{transform:translateY(-2px)}
+ #live,#desk:has(.dense) #live{min-height:35px;font-size:12px}
+ #actions button,#actions #go{height:36px;min-height:36px}
+}
+@media (orientation:portrait) and (max-width:760px) and (max-height:740px){
+ header{height:69px;padding:2px 3% 0}
+ header nav{bottom:2px;height:32px}
+ .title svg{height:30px}
+ #hero{height:clamp(148px,26svh,191px)}
+ #objective{padding-top:5px}
+ :lang(zh) h1,h1{font-size:clamp(20px,5.7vw,26px);margin:2px 0}
+ #rule{font-size:14px}
+ #track{height:10px}
+ #train{bottom:10px}
+ .coach.chosen:after,.coach.found:after{display:none}
+ #train,#train:has(.coach:nth-child(6)),#train:has(.coach:nth-child(7)){width:min(99%,calc(var(--length)*.073svh));left:50%}
+ .coach:hover:enabled,.coach.chosen,.coach.found{transform:translateY(-2px)}
+ #desk{padding:6px 2vw 10px}
+ #ticketline{margin-bottom:6px}
+ #witnesses{gap:clamp(4px,1svh - 1.5px,6px)}
+ .ticket{min-height:clamp(51px,9.5svh,68px)}
+ .dense .ticket{min-height:clamp(44px,8svh,58px);padding:4px 8px}
+ .dense .person svg{width:clamp(31px,6svh,42px)}
+ .dense .quote{min-height:32px;padding:0 0 0 8px;font-size:clamp(13px,3.9vw,16px);line-height:1.15}
+ #desk:has(.dense) #ticketline{display:none}
+ #live,#desk:has(.dense) #live{min-height:41px;font-size:13px;line-height:1.2;padding:4px 0}
+ #actions button,#actions #go{height:43px;font-size:14px}
+}
+@media(max-width:555px){
+ dialog{padding:16px 12px}
+ h2{font-size:21px;margin-bottom:12px}
+ #detail p{font-size:14px}
+ #detail:has(table){overflow-x:auto}
+ #detail table{white-space:nowrap}
+ .map{grid-template-columns:repeat(4,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+#shell[inert] .puff{animation-play-state:paused}</style>
+<meta name="description" content="Find the missing mail on a midnight train. Count the true clues in 36 logic puzzles and three daily challenges. Play free in English or 简体中文.">
+<meta name="theme-color" content="#0c192f">
+<link rel="canonical" href="https://newpapachang-cell.github.io/nightpost-express/">
+<link rel="icon" type="image/svg+xml" href="./fox.svg">
+<meta property="og:title" content="Nightpost Express · 午夜邮车">
+<meta property="og:description" content="Find the missing mail on a midnight train. Count the true clues in 36 logic puzzles and three daily challenges. Play free in English or 简体中文.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://newpapachang-cell.github.io/nightpost-express/">
+<meta property="og:image" content="https://newpapachang-cell.github.io/nightpost-express/cover.png">
+<meta property="og:image:alt" content="Maple the fox with a sealed letter and the midnight train">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main id="shell">
+<header>
+  <div class="title"><svg width="48" height="38" viewBox="0 0 60 42" aria-hidden="true"><g fill="#ffcf78"><path d="M0 11h13v4H4zm4 8h9v4H8zm4 8h5v4H12zM60 11H47v4h9zm-4 8h-9v4h5zm-4 8h-5v4h1z"/><path d="M30 0l2 5 5 1-5 2-2 5-2-5-5-2 5-1z"/><rect x="15" y="13" rx="3" width="30" height="22"/></g><path d="M16 15l14 11 14-11M16 33l10-10m18 10L34 23" fill="none" stroke="#16213a" stroke-width="2"/></svg><span id="brand"></span></div>
+  <nav><button id="trail"></button><button id="daily"></button></nav>
+  <div class="tools"><button id="lang"></button><button id="sound"></button><button id="help">?</button></div>
+</header>
+<div id="hero">
+  <div id="sky"></div>
+  <div id="objective"><button id="stage"></button><h1 id="question"></h1><div id="rule"></div></div>
+  <div id="track"></div>
+  <div id="train"></div>
+</div>
+<section id="desk">
+  <div id="ticketline"></div>
+  <div id="witnesses"></div>
+  <div id="live" role="status" aria-live="polite"></div>
+  <div id="actions"><button id="hint"></button><button id="go"></button><button id="chart"></button></div>
+</section>
+</main>
+<dialog id="panel" aria-labelledby="head"><form method="dialog"><button id="close" value="cancel">×</button></form><h2 id="head"></h2><div id="detail"></div></dialog>
+<script>const portal=null;
+const fixedSeeds={"station/5":"station/5~1","station/10":"station/10~2","station/23":"station/23~1","station/24":"station/24~2","station/35":"station/35~1","2026-12-16/0":"2026-12-16/0~1","2027-01-09/2":"2027-01-09/2~1","2027-06-29/0":"2027-06-29/0~1","2027-09-13/0":"2027-09-13/0~1","2027-10-10/0":"2027-10-10/0~1"};
+'use strict';
+// Each claim is evaluated against every possible placement. The generator
+// only accepts a count of true claims identifying a single placement.
+function dice(key) {
+  let x = 2166136261;
+  for (const c of key) x = Math.imul(x ^ c.charCodeAt(0), 16777619);
+  return function () {
+    x = x + 0x6d2b79f5 | 0;
+    let t = Math.imul(x ^ x >>> 15, 1 | x);
+    t ^= t + Math.imul(t ^ t >>> 7, 61 | t);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function mix(items, rand) {
+  let a = items.slice();
+  for (let j = a.length - 1; j; j--) {
+    const k = Math.floor(rand()*(j+1));
+    [a[k],a[j]] = [a[j],a[k]];
+  }
+  return a;
+}
+function makeCase(level, seed, first=false) {
+  const rng = dice('mail.v1/' + seed);
+  const n = level < 6 ? 4 : level < 12 ? 5 : level < 18 ? 6 : level < 24 ? 5 : 6;
+  const m = level < 6 ? 3 : level < 12 ? 4 : level < 18 ? 5 : level < 24 ? 4 : 5;
+  const pair = level >= 18;
+  const crew = first ? [0,1,2] : mix([0,1,2,3,4],rng).slice(0,m);
+  const cars = Array.from({length:n},(_,i)=>i+1);
+  const choices = pair ? cars.flatMap(a=>cars.filter(b=>b>a).map(b=>[a,b])) : cars.map(a=>[a]);
+  const clues = [];
+  function add(zh,en,test){
+    const bits = choices.map(c=>Number(test(c))).join('');
+    if(!bits.includes('0') || !bits.includes('1') || clues.some(x=>x.bits===bits)) return;
+    clues.push({zh,en,bits});
+  }
+  for(const i of cars) {
+    add(pair?i+' 号有一封信':'信在 '+i+' 号车厢',pair?'Car '+i+' has a letter.':'It’s in car '+i+'.',c=>c.includes(i));
+    add(i+' 号没有信','Car '+i+' has no mail.',c=>!c.includes(i));
+  }
+  if(!pair) {
+    add('信在单号车厢','The car number is odd.',c=>c[0]%2===1);
+    add('信在双号车厢','The car number is even.',c=>c[0]%2===0);
+    for(const [a,b] of cars.flatMap(i=>cars.filter(j=>j>i).map(j=>[i,j]))) {
+      add('在 '+a+' 号或 '+b+' 号','It’s in car '+a+' or '+b+'.',c=>c[0]===a || c[0]===b);
+      if(level>=6) add(a+' 号和 '+b+' 号都没有','Neither '+a+' nor '+b+' has mail.',c=>c[0]!==a && c[0]!==b);
+    }
+    for(let j=3;j<n;j++){
+      add('车号小于 '+j,'The number is below '+j+'.',c=>c[0]<j);
+      add('车号大于 '+(j-1),'The number is above '+(j-1)+'.',c=>c[0]>=j);
+    }
+  } else {
+    add('两个车号都是单数','Both numbers are odd.',([a,b])=>a%2===1 && b%2===1);
+    add('两个车号都是双数','Both numbers are even.',([a,b])=>a%2===0 && b%2===0);
+    add('两个车号一单一双','One odd, one even.',([a,b])=>(a+b)%2===1);
+    add('两节车厢紧挨着','The cars are neighbors.',([a,b])=>b===a+1);
+    add('中间隔了一节车厢','One car sits between them.',([a,b])=>b===a+2);
+    add('最小的车号是 2','The lower number is 2.',([a])=>a===2);
+    for(let j=3;j<n;j++) {
+      add('两个车号都小于 '+j,'Both numbers are below '+j+'.',([a,b])=>b<j);
+      add('两个车号都大于 '+(j-2),'Both numbers exceed '+(j-2)+'.',([a,b])=>a>j-2);
+    }
+    if(level>=24) for(let j=4;j<2*n-1;j++){
+      add('两个车号之和为 '+j,'The numbers add to '+j+'.',([a,b])=>a+b===j);
+      add('两个车号之和大于 '+j,'Their sum exceeds '+j+'.',([a,b])=>a+b>j);
+    }
+  }
+  for(let attempt=0;attempt<700;attempt++){
+    let notes = first ? ['信在单号车厢','信在 3 号车厢','在 1 号或 2 号'].map(s=>clues.find(t=>t.zh===s)) : mix(clues,rng).slice(0,m);
+    if(notes.some((t,i)=>notes.slice(0,i).some(u=>[...u.bits].every((b,j)=>b!==t.bits[j])))) continue;
+    const counts=choices.map((_,i)=>notes.reduce((sum,t)=>sum+Number(t.bits[i]),0));
+    const good=choices.map((_,i)=>i).filter(i=>counts[i]>0 && counts[i]<m && counts.indexOf(counts[i])===counts.lastIndexOf(counts[i]));
+    if(!good.length) continue;
+    let solution = good[Math.floor(rng()*good.length)];
+    return {n,crew,choices,notes,counts,solution,k:counts[solution],needed:pair?2:1};
+  }
+  throw Error('No unique ticket for '+seed);
+}
+// Reserve all main cases and a full year without equivalent puzzles.
+// Cache only the collision exceptions in the browser build.
+function buildCalendar(){
+  const keys=new Set(), exceptions=Object.create(null);
+  function reserve(level,seed,first,avoid){
+    for(let attempt=0;attempt<100;attempt++){
+      const key=seed+(attempt?'~'+attempt:'');
+      const p=makeCase(level,key,first);
+      const sig=[p.n,p.needed,p.k,...p.notes.map(t=>t.bits).sort()].join('/');
+      const pos=p.choices[p.solution].join(',');
+      if(pos===avoid || keys.has(sig)) continue;
+      keys.add(sig);
+      if(attempt) exceptions[seed]=key;
+      return pos;
+    }
+    throw Error('Calendar collision: '+seed);
+  }
+  let last='';
+  for(let i=0;i<36;i++) last=reserve(i,'station/'+i,i===0,last);
+  for(let i=0;i<365;i++){
+    const day=new Date(Date.UTC(2026,11,14+i)).toISOString().slice(0,10);
+    [7,16,31].forEach((level,slot)=>reserve(level,day+'/'+slot,false,''));
+  }
+  return exceptions;
+}
+const repairs = typeof fixedSeeds==='undefined' ? buildCalendar() : fixedSeeds;
+function puzzle(route, idx, day) {
+  const daily=route==='daily';
+  const seed=daily?day+'/'+idx:'station/'+idx;
+  return makeCase(daily?[7,16,31][idx]:idx,repairs[seed]||seed,!daily && idx===0);
+}
+if(typeof module!=='undefined') module.exports={puzzle,makeCase,dice,repairs};
+
+// The five postal clerks are drawn in badge coordinates. No shared SVG IDs,
+// so the same witness can appear on several tickets at once.
+function portrait(i) {
+  const ink = '#292135', paper = '#fff0cf', gold = '#ffc358', navy = '#254061';
+  const p = (fill, d, w = 0, stroke = ink) =>
+    `<path d="${d}" fill="${fill}" stroke="${w ? stroke : 'none'}" stroke-width="${w}"/>`;
+  const line = (d, w = 2, color = ink) => p('none', d, w, color);
+  const dot = (x, y, r, c = ink, w = 0) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${w ? ink : 'none'}" stroke-width="${w}"/>`;
+  const mirror = s => s + `<g transform="translate(100 0) scale(-1 1)">${s}</g>`;
+  const eyes = (x, y, r = 4.6) => [x, 100-x].map(cx =>
+    dot(cx, y, r) + dot(cx - r*.31, y - r*.38, r*.31, '#fff')).join('');
+  const cheeks = (x,y) => mirror(p('#f68a68', `M${x-5} ${y}a5 2.7 0 1 0 10 0a5 2.7 0 1 0 -10 0`));
+  const grin = y => `<g transform="translate(0 ${y})">` +
+    line('M50 2V5 Q46 10 42 6 M50 5Q54 10 58 6', 2.1) +
+    p(ink, 'M44 0C43-4 57-4 56 0Q50 9 44 0') + line('M47-1H49', 1.3, '#b9988e') + '</g>';
+  const coat = (cloth, accent) => p(cloth,
+    'M19 83Q22 74 39 70H61Q78 74 81 83A45.3 45.3 0 0 1 19 83Z', 2.5) +
+    mirror(p(accent, 'M31 74L42 72L50 88L35 82L38 79Z', 1.7)) +
+    dot(50, 91, 2.6, gold, 1.4);
+  const cap = (cloth, transform) => `<g transform="${transform}">` +
+    p(cloth, 'M-21 3L-25-4Q-27-8-21-10Q0-20 22-10Q27-8 25-4L21 3Z', 2.6) +
+    p(gold, 'M-21-1Q0-6 21-1L20 5H-20Z', 2) +
+    p(ink, 'M-22 4Q0-1 22 4Q20 11 0 10Q-20 11-22 4') +
+    dot(0,-6,5.8,gold,1.8) + p(paper, 'M0-10L1-7L4-6L1-5L0-2L-1-5L-4-6L-1-7Z') +
+    line('M-12 6Q-4 5 4 6', 1.5, '#7685a2') + '</g>';
+  const bow = color => p(color,
+    'M50 83Q30 69 32 84Q31 96 50 87Q69 96 68 84Q70 69 50 83Z', 2.3) +
+    line('M40 84L46 85M54 85L60 84',1.7) + dot(50,85,4.7,gold,2);
+  const fox = () => coat(navy, '#4f8697') +
+    p('#ec632b', 'M15 51L10 45L18 44Q11 23 16 9Q28 10 40 27Q50 24 60 27Q72 10 84 9Q89 23 82 44L90 45L85 51L92 53Q85 64 73 68Q65 71 56 79Q50 84 44 79Q35 71 27 68Q15 64 8 53Z', 2.8) +
+    mirror(p('#8b3431', 'M20 17Q28 21 33 30L22 39Q19 28 20 17') +
+      p('#ffb552','M22 43Q33 32 42 45Q33 40 22 43')) +
+    p(paper, 'M13 53Q30 51 43 63Q50 56 57 63Q70 51 87 53Q79 64 69 66Q63 69 54 78Q50 81 46 78Q37 69 31 66Q21 64 13 53') +
+    mirror(line('M27 46Q32 42 37 44', 2.3, '#7e2f28')) +
+    eyes(34,52) + cheeks(26,59) + grin(65) +
+    cap('#253d60', 'translate(49 23) rotate(-8) scale(.94)');
+  const owl = () => coat('#683134','#cd7941') +
+    p('#a65a39', 'M13 18Q25 19 33 26Q50 16 67 26Q75 19 87 18L82 36C96 65 76 79 50 81C24 79 4 65 18 36Z', 2.8) +
+    mirror(p('#67333a','M18 23L36 31L22 38Z') +
+      p('#de8950', 'M22 36Q29 21 50 34L50 46Q32 37 22 36')) +
+    p(paper,'M50 42C21 18 3 61 31 73Q50 85 69 73C97 61 79 18 50 42') +
+    mirror(dot(32,51,15.8,'#ffce6c',3) + dot(32,51,12.4,paper) +
+      line('M21 46Q24 40 30 40',2,'#fff') + line('M16 49L11 48', 3)) +
+    line('M48 50Q50 48 52 50', 3) + eyes(33,51,7.4) +
+    p('#fa982b', 'M43 60L50 55L57 60L50 70Z',2) +
+    mirror(line('M32 70L36 72L39 70',1.9,'#ca8254')) +
+    bow('#25857b');
+  const rabbit = () => coat('#2f847e', '#ffca60') +
+    p('#ffedce','M28 41C6 9 19-12 35 16L43 34L56 33C65-5 87-9 79 20L71 41C95 66 73 81 50 81C27 81 5 66 28 41Z',2.7) +
+    p('#ed977d','M32 37C17 17 19 1 28 15L39 35ZM60 35C69 7 83-4 70 27L66 37Z') +
+    p('#e4b48b', 'M19 61Q26 75 49 76Q74 75 81 61Q76 80 50 80Q24 80 19 61') +
+    mirror(line('M30 49Q34 46 38 47',1.9,'#96534a')) + eyes(35,56) +
+    cheeks(27,64) + p('#fff', 'M46 69H54V75H46Z',1.4) + line('M50 72V75',1.1) + grin(62) +
+    p('#e7473e','M33 76Q52 85 69 75L72 82Q57 90 31 84Z',2) +
+    p('#e7473e','M62 82L73 86L68 91L58 84Z',1.8) + dot(60,82,4,gold,1.8) +
+    cap('#218579','translate(56 34) rotate(12) scale(.65)');
+  const raccoon = () => coat('#b54b3b', gold) +
+    mirror(dot(23,32,14,'#82909b',2.8) + dot(23,32,8,'#463644')) +
+    p('#92a9aa','M9 57L15 47L12 45Q30 23 50 24Q70 23 88 45L85 47L91 57L86 57L90 62Q74 78 50 79Q26 78 10 62L14 57Z',2.8) +
+    p(paper, 'M13 60Q26 60 40 48Q50 40 60 48Q74 60 87 60Q73 77 50 78Q27 77 13 60') +
+    mirror(p('#353042','M13 53C21 50 26 38 37 42Q49 46 46 58L31 66Q21 65 13 53') +
+      line('M26 49Q30 44 37 46',2.2,'#889ba2') + dot(34,54,6.3,'#efd698')) +
+    eyes(34,54,4.8) + grin(63) + bow('#355983') +
+    cap('#b73532','translate(48 25) rotate(-5) scale(.9)');
+  const cat = () => coat('#393057', '#ce8299') +
+    p('#8793ab','M18 42L15 12Q15 8 20 11L38 26Q50 23 62 26L80 11Q85 8 85 12L82 42C100 69 72 81 50 81C28 81 0 69 18 42Z',2.8) +
+    mirror(p('#f0a696','M21 19L33 30L22 37Z',1.8) +
+      p('#454760','M27 35L36 29L39 41Z M15 48L27 51L15 54Z')) +
+    p('#454760', 'M44 27H56L50 42Z') +
+    p(paper, 'M19 61Q29 66 39 59L50 50L61 59Q71 66 81 61Q78 78 50 80Q22 78 19 61') +
+    mirror(dot(34,52,10.5,'#9edbd0',2.6) + line('M23 50L16 48',2.5) +
+      line('M23 64L7 61M24 68L10 71',1.8)) +
+    line('M45 52Q50 48 55 52',2.5) + eyes(35,52,5.2) + grin(63) +
+    p('#db8b35','M31 78Q50 86 69 78L68 84Q50 91 32 84Z',2) +
+    p(gold,'M43 82H57V91H43Z',1.8) + line('M43 83L50 88L57 83',1.5);
+  const index = Number.isInteger(i) && i >= 0 && i < 5 ? i : 0;
+  const bg = ['#6fc2b6','#f1b653','#7da5cf','#f0aa68','#dc8290'][index];
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">' +
+    dot(50,50,46,bg,2.7) +
+    [fox,owl,rabbit,raccoon,cat][index]() + '</svg>';
+}
+
+// Side elevation in rail coordinates. The coupling pin is at 119; the rail is at 149.
+function engineArt() { return nightPostStock('engine', 'idle'); }
+function coachArt(n, state = 'idle') {
+  if (!Number.isInteger(n) || n < 1 || n > 6) throw new RangeError('Car number must be 1–6');
+  return nightPostStock(n, state);
+}
+
+function nightPostStock(n, state) {
+  const id = 'npStock' + n + '-';
+  const ink = '#101e2c', teal = '#0c343f', glint = '#ffe29a';
+  const url = key => 'url(#' + id + key + ')';
+  const gradient = (key, colors, horizontal = false) =>
+    '<linearGradient id="' + id + key + '" x2="' + (horizontal ? '1' : '0') +
+    '" y2="' + (horizontal ? '0' : '1') + '">' + colors.map((c, i) =>
+      '<stop offset="' + i/(colors.length-1) + '" stop-color="' + c + '"/>').join('') + '</linearGradient>';
+  const gold = url('brass'), roof = url('roof'), sea = url('sea'), amber = url('lit');
+  const defs = '<defs>' +
+    gradient('brass', ['#fff0b6','#d8983c','#a55b25','#ffdb7c','#a25e26']) +
+    gradient('roof', ['#8ac3bd','#286066','#183d48','#112333']) +
+    gradient('sea', ['#4daba1','#118181','#07535c','#063746','#102739']) +
+    gradient('lit', ['#e97828','#ffb744','#ffef99','#fffad4']) +
+    gradient('iron', ['#122639','#275459','#537774','#142e39','#0b1926'], true) +
+    gradient('paint', ['#ff9157','#e85736','#c63828','#902430']) +
+    gradient('glass', ['#ffc35b','#ffdf87','#fff7c3','#fff0a3']) +
+    gradient('luggage', ['#e49453','#b9552d','#773425']) +
+    gradient('win', ['#37d2bc','#83ffe0','#d6fff0']) +
+    gradient('on', ['#fff9a6','#fff9ce','#ffdb39']) +
+    '</defs>';
+  const wheel = (x,y,r) => `
+    <g transform="translate(${x} ${y}) scale(${r/25})" stroke="none">
+      <circle r="25" fill="#071524"/>
+      <circle r="23" fill="${roof}" stroke="#92aaa3" stroke-width="1.6"/>
+      <circle r="20" fill="#131e2c" stroke="#8b4625" stroke-width="2.5"/>
+      ${Array.from({length: 6}, (_,i) => `
+        <path transform="rotate(${i*30})" d="M0 -19V19" stroke="#b85733" stroke-width="3.1"/>
+        <path transform="rotate(${i*30})" d="M1 -19V19" stroke="#fea95a" stroke-width=".8"/>`).join('')}
+      <circle r="19" stroke="#e6a85b" stroke-width="1.1" fill="none"/>
+      <circle r="8.5" fill="${ink}"/><circle r="6.7" fill="${gold}"/>
+      <circle r="3.4" fill="#29434c"/><circle cx="-1" cy="-1" r="1.7" fill="#aecec3"/>
+    </g>`;
+  const rivets = (x,y,step,count) => Array.from({length:count}, (_,i) =>
+    `<circle cx="${x + step*i}" cy="${y}" r="1.2" fill="${glint}" stroke="#64351f" stroke-width=".5"/>`).join('');
+  const shell = body => defs + `<g stroke="${ink}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
+  if (n === 'engine') {
+    const window = x => `
+      <g transform="translate(${x} 0)">
+        <path fill="${amber}" d="M0 77V48a10 10 0 0 1 20 0v29Z" stroke="#052732" stroke-width="4"/>
+        <path fill="none" d="M-2 77V48a12 12 0 0 1 24 0v29Z" stroke="#eab761" stroke-width="1.3"/>
+        <path fill="none" d="M0 50H20M10 39V50" stroke="#824331"/>
+        <path fill="#fff6bc" opacity=".55" stroke="none" d="M2 62L11 52h6L2 70Z"/>
+      </g>`;
+    return shell(`
+      <path d="M20 110H228v6h13v6h-13l-7 10H34Z" fill="#263d49"/>
+      <path d="M236 112v14" stroke-width="5"/>
+      <path d="M236 113v9" stroke="#607f7d" stroke-width="2"/>
+      <path d="M204 126h18v15h-12m2-8h10" stroke-width="3" fill="none"/>
+      <path d="M204 126h18m-10 7h10m-12 8h12" stroke="#bc8e56" stroke-width="1.4"/>
+      <path d="M27 114L2 143H41l5-28Z" fill="#952535"/>
+      <path d="M8 139H37M29 120L14 138m18-18-9 18m12-18-4 18" stroke="#ff9656" stroke-width="2.6"/>
+      <path d="M2 143H42" stroke-width="4"/>
+      <path d="M156 108V33q0-12 9-12h56q6 0 6 9v78" fill="${sea}"/>
+      <path d="M160 104V32H223V104ZM160 82H223" fill="none" stroke="#d99540" stroke-width="1.7"/>
+      <path d="M154 29q36-17 78-2v9q-38-14-78 1Z" fill="#0c2232" stroke="none" opacity=".75"/>
+      ${window(166)}${window(196)}
+      <path d="M167 85h51v16h-51Z" fill="#083849" stroke="#e7a650" stroke-width="1.2"/>
+      <path d="M182 88h21v10h-21Z" fill="${glint}" stroke="#f9d17b" stroke-width="1"/>
+      <path d="M182 88l10.5 7 10.5-7m-21 10 7-5m14 5-7-5" fill="none" stroke="#ae622c" stroke-width="1.4"/>
+      <path d="M170 92h8m-6 4h6m29-4h8m-8 4h6" stroke="#fdd174" stroke-width="1.2"/>
+      <path d="M148 27q3-15 21-17q23-4 46 0q20 2 22 17H148Z" fill="${roof}"/>
+      <path d="M152 21H233M169 12l-5 8m16-10-3 10m16-10v10m12-10 2 10m9-8 5 8" fill="none" stroke="#82aba0" stroke-width="1.2"/>
+      <rect x="146" y="23" width="93" height="6" rx="2" fill="${gold}"/>
+      <path d="M161 9V6q0-3 5-3h43q6 0 6 6Z" fill="${teal}"/>
+      <path d="M166 6H207" stroke="#95bdaa" stroke-width="1.4"/>
+      <path d="M228 51h5v52h-5" fill="none" stroke="#ce923c" stroke-width="2.8"/>
+      <path d="M47 56V34L38 16H74L65 34V56" fill="${url('iron')}"/>
+      <path d="M41 21H71M47 34h18M47 39h18M47 49h18" stroke="#e9ae58" stroke-width="2.8"/>
+      <rect x="36" y="12" width="40" height="7" rx="2" fill="${gold}"/>
+      <path d="M83 58V43a13 13 0 0 1 26 0v15" fill="${gold}"/>
+      <rect x="81" y="46" width="30" height="6" rx="2" fill="${gold}"/>
+      <path d="M118 56V42q0-12 11-12q12 0 12 12V56" fill="${sea}"/>
+      <path d="M116 47H142M119 38H140" stroke="#e9ae58" stroke-width="2.5"/>
+      <path d="M144 46V27h5V46" fill="${gold}"/>
+      <path d="M143 28h7m-7 5h7" stroke="#f2bd60" stroke-width="1.8"/>
+      <path d="M52 52H156v55H52Q27 107 27 79Q27 52 52 52Z" fill="${sea}"/>
+      <path d="M44 57H154M44 61H154" stroke="#9cd5bc" stroke-width="1.3" opacity=".72"/>
+      <path d="M48 97H154" stroke="#001b2b" stroke-width="5"/>
+      <path d="M31 60q8-10 19-8h14v55H48q-21 0-21-28q0-13 4-19Z" fill="${roof}"/>
+      ${[62,92,124,151].map(x => `<rect x="${x}" y="51" width="5" height="55" rx="1.8" fill="${gold}" stroke-width="1"/>`).join('')}
+      <ellipse cx="36" cy="79" rx="12" ry="26" fill="${url('iron')}" stroke="#e4a054" stroke-width="2.5"/>
+      <ellipse cx="33" cy="79" rx="7" ry="19" fill="#182936" stroke="#386168"/>
+      <ellipse cx="32" cy="79" rx="4" ry="7" fill="${gold}"/>
+      <path d="M51 74h100v17h7" fill="none" stroke="#142939" stroke-width="6"/>
+      <path d="M51 73h100v17h7" fill="none" stroke="#f1b558" stroke-width="2.4"/>
+      ${rivets(53,80,12,8)}
+      <path d="M25 69H37V48H25Z" fill="${gold}"/>
+      <ellipse cx="23" cy="59" rx="6" ry="10.5" fill="#ffb037" stroke="#864223"/>
+      <ellipse cx="22" cy="59" rx="4.3" ry="8.7" fill="#fffee2" stroke="#ffd55b" stroke-width="1.6"/>
+      <path d="M18 48l3-4h14l5 4Z" fill="${teal}"/>
+      <path d="M17 105h215v13H17Z" fill="#b53129"/>
+      <path d="M18 108h212" stroke="#ff9e53" stroke-width="3"/>
+      ${rivets(22,113,12,18)}
+      <rect x="12" y="103" width="10" height="17" rx="2" fill="${gold}"/>
+      ${wheel(47,134,15)}${wheel(91,123,26)}${wheel(146,123,26)}${wheel(198,128,21)}
+      <path d="M60 108q30-25 61 0m-5 0q30-25 61 0" fill="none" stroke-width="7"/>
+      <path d="M60 107q30-25 61 0m-5 0q30-25 61 0" fill="none" stroke="#da6531" stroke-width="4"/>
+      <path d="M60 105q30-25 61 0m-5 0q30-25 61 0" fill="none" stroke="#ffdc87" stroke-width="1.4"/>
+      <path d="M41 123l54 7h55l51 4" fill="none" stroke-width="8"/>
+      <path d="M41 122l54 7h55l51 4" fill="none" stroke="#dbc687" stroke-width="4"/>
+      <rect x="28" y="117" width="30" height="11" rx="3" fill="${roof}"/>
+      <path d="M33 118v9m19-9v9" stroke="#d9a055" stroke-width="2.6"/>
+      <circle cx="95" cy="130" r="4" fill="${gold}"/><circle cx="150" cy="130" r="4" fill="${gold}"/>
+      <circle cx="201" cy="134" r="3" fill="${glint}"/>`);
+  }
+  const wrong = state === 'wrong', found = state === 'found', chosen = state === 'chosen';
+  const focus = found ? '#69ffdd' : chosen ? '#fff16b' : '';
+  const line = focus || (wrong ? '#9e7966' : '#ffcf79');
+  const glass = wrong ? '#263443' : url(found ? 'win' : chosen ? 'on' : 'glass');
+  const bags = [
+    ['#267477','#eb9743','#b8412b'], ['#c15633','#328782','#d28840'],
+    ['#e09748','#92402b','#248283']
+  ][(n-1)%3];
+  const bag = (x,w,h,c) => `
+    <g transform="translate(${x} ${22-h})" stroke-width="1.7">
+      <path d="M${w/2-5} 0v-4h10v4" fill="none" stroke="#c78939" stroke-width="2"/>
+      <rect width="${w}" height="${h}" rx="3" fill="${c}"/>
+      <path d="M1 5h${w-2}" stroke="#642f20" stroke-width="1"/>
+      <path d="M6 1v${h-2}M${w-6} 1v${h-2}" stroke="#ffc065" stroke-width="2"/>
+      <rect x="${w/2-2}" y="4" width="4" height="3" fill="${glint}" stroke-width=".6"/>
+    </g>`;
+  return shell(`
+    <path d="M0 116h156v6H0Z" fill="#48626a" stroke="none"/>
+    <path d="M5 112v14m146-14v14M15 116v15h127v-15" fill="#1e3440" stroke-width="5"/>
+    <path d="M59 123h37v14H59Z" fill="${roof}"/>
+    ${[27,55,101,129].map(x=>wheel(x,135,14)).join('')}
+    <path d="M28 129h26m48 0h26" stroke-width="6"/>
+    <path d="M28 128h26m48 0h26" stroke="#bc9463" stroke-width="2"/>
+    <rect x="7" y="31" width="142" height="90" rx="7" fill="${wrong ? '#74393c' : url('paint')}" stroke="${focus||ink}" stroke-width="${focus ? 5 : 2}"/>
+    <path d="M10 46v-8h136v8" fill="#7b2c2b" stroke="none"/>
+    <path d="M12 43h132v67H12ZM10 114H146" fill="none" stroke="${line}" stroke-width="1.5"/>
+    ${[16,126].map(x=>`<g transform="translate(${x} 0)">
+      <path d="M0 48h14v28H0Z" fill="#9f3024" stroke="#ed9c58" stroke-width="1"/>
+      <rect x="1" y="49" width="12" height="26" rx="5" fill="${wrong ? '#713834' : amber}" stroke="#873924"/>
+      <path d="M1 58h12" stroke="#a85529" stroke-width="1.7"/>
+      <path d="M0 81h14v24H0Z" stroke="#f69c61" stroke-width="1.1" fill="#9b3128"/>
+      <path d="M7 86L11 93L7 100L3 93Z" fill="${line}" stroke="none"/>
+    </g>`).join('')}
+    <path d="M8 117h140v6H8Z" fill="${roof}"/>
+    ${rivets(16,113.8,12,11)}
+    <rect x="33" y="39" width="90" height="74" rx="14" fill="#5d2f26" stroke="${line}" stroke-width="${focus?4:2}"/>
+    <rect x="37" y="43" width="82" height="66" rx="10" fill="${glass}" stroke="${focus || gold}" stroke-width="3"/>
+    <path d="M43 47H112L42 68Z" fill="white" opacity=".16" stroke="none"/>
+    <text x="78" y="98" font-size="62" font-family="Arial, sans-serif" font-weight="900" text-anchor="middle" fill="${wrong ? '#99aab5' : ink}" stroke="${wrong ? '#99aab5' : ink}" stroke-width="2">${n}</text>
+    ${wrong ? '<path d="M55 97L101 55" stroke="#132030" stroke-width="10"/><path d="M55 97L101 55" stroke="#ff8262" stroke-width="6"/>' : ''}
+    ${chosen ? '<path d="M40 66l12 10-12 10ZM116 66l-12 10 12 10Z" fill="#d9792c" stroke="none"/>' : ''}
+    <path d="M18 26V16h120v10" stroke="#eac067" stroke-width="2" fill="none"/>
+    ${bag(24,30,n%2?12:16,bags[0])}${bag(56,45,n%2?17:13,bags[1])}${bag(102,29,11+(n%3)*2,bags[2])}
+    <path d="M17 20h122m-121-4v9m59-9v7m61-7v9" stroke="#eab352" stroke-width="2.3"/>
+    <path d="M4 33Q8 23 23 23H133Q148 23 152 33L148 37H8Z" fill="${roof}" stroke="${focus||ink}"/>
+    <path d="M12 29H144" stroke="#599598" stroke-width="1.5"/>
+    <rect x="3" y="33" width="150" height="5" rx="2" fill="${gold}" stroke="${focus || '#553932'}" stroke-width="1"/>
+    ${found ? `<g transform="translate(100 86) rotate(-10 18 13)">
+      <rect width="38" height="27" rx="3" fill="#ffec99" stroke="#11655f" stroke-width="3"/>
+      <path d="M2 24l13-12m21 12L23 12M2 3l17 14L36 3" fill="none" stroke="#b45a23"/>
+      <circle cx="19" cy="16" r="4.5" fill="#d74532" stroke="#a92925"/>
+    </g>` : ''}`);
+}
+
+function panorama(level){
+  const r=dice('mountain'+Math.floor(level/6));
+  const many=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+  const stops=([a,b,c])=>'<stop stop-color="'+a+'"/><stop offset=".63" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/>';
+  const pal=[
+    ['#0e1b3c','#245583','#db9082'],['#161933','#484788','#f7a272'],
+    ['#10243d','#236776','#ecc595'],['#171c3a','#3d366e','#da7884'],
+    ['#142a48','#326992','#f4af88'],['#1c1c42','#61447b','#ed9e6e']
+  ][Math.floor(level/6)%6];
+  const fir=(x,y,h,c)=>'<path transform="translate('+x+' '+y+') scale('+h/100+')" fill="'+c+'" d="M0 -100l14 34-7-2 13 26-10-4 16 28-12-4 14 20H-28l14-20-12 4 16-28-10 4 13-26-7 2Z"/>';
+  const house=(x,y,w)=>`<g transform="translate(${x},${y}) scale(${w/40})">
+    <path fill="#172940" d="M0 0v-23l12-14h22l9 14V0Z"/><path fill="#945455" d="M-3-21l15-18 23 1 11 16H26L12-35 0-21Z"/>
+    <path stroke="#fcdea1" stroke-width="2" fill="#f4996b" d="M6-18h5v7H6zM16-18h4v7h-4zM31-18h4v7h-4z"/>
+    <path fill="#adc4cd" d="M-4-21l15-20h25l5 7-29-3-12 16Z"/></g>`;
+  return `<svg viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true">
+    <defs>
+      <linearGradient id="night" x2="0" y2="1">${stops(pal)}</linearGradient>
+      <radialGradient id="shine"><stop stop-color="#ffdb83" stop-opacity=".5"/><stop offset="1" stop-color="#ffecb5" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path fill="url(#night)" d="M0 0h1440v360H0Z"/>
+    ${many(165,i=>`<circle cx="${Math.floor(r()*1440)}" cy="${Math.floor(r()*206)}" r="${(r()*1.25+.3).toFixed(1)}" fill="#fff3c2" opacity="${(r()*.64+.3).toFixed(2)}"/>`)}
+    ${many(18,i=>`<path fill="#fce7ab" transform="translate(${r()*1440|0} ${r()*145|0}) scale(${(r()*.7+.37).toFixed(2)})" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8"/>`)}
+    <g transform="translate(103 -8)"><circle cx="986" cy="83" r="142" fill="url(#shine)"/>
+    <circle cx="986" cy="83" r="43" fill="#ffe9ac"/>
+    <path fill="#f9ce89" opacity=".55" d="M946 99q61 15 78-33a42 42 0 0 1-78 33"/></g>
+    <g fill="#d2cee6" opacity=".3"><path d="M894 107q19-6 41-6q12-12 30 0q49 2 80 8zm105-35q12-6 40-6q15-16 28-3q16-7 32 4l33 5zM232 86q24-13 58-10q22-15 51-2l34 3 75 9z"/></g>
+    <g fill="#516087"><path d="M0 202L81 103l61 36 53-68 46 32 12-5 75 64 60-30 74 33 95-29 72 13 103-42 30 20 58-30 79 52 60-25 25 17 103-57 66 33 78-51 76 53 64-34 79 83v201H0Z"/></g>
+    <path d="M125 161l70-90 46 32 12-5 75 64-79-41-4 16-38-35 3 23-21-23zM1010 141l77-57 66 33-58-10-8 15-9-11zM1132 132l99-66 76 53-40-14 2 16-37-27-18 21-2-16z" fill="#c5cfdb" opacity=".72"/>
+    <path fill="#293f61" d="M0 100l77 23 82 48 109-34 86 50 72-18 124 36 192-63 111 33 78-14 64 15 120-58 115 43 93-45 36-4 81-31v300H0Z"/>
+    ${many(106,i=>fir(i*14,195+38*Math.sin(i*.14),14+r()*38,'#293f61'))}
+    <path fill="#1d3451" d="M0 131Q344 234 517 224T907 216T1440 129v231H0Z"/>
+    ${many(75,i=>fir(i*20,240+24*Math.sin(i*.19),22+r()*45,'#1d3451'))}
+    ${many(29,i=>house(i*51,Math.round(231+Math.sin(i*.42)*25+r()*21),Math.round(20+r()*36)))}
+    <path fill="#10273c" d="M0 172Q155 224 504 257T960 263Q1280 207 1440 146v220H0Z"/>
+    ${many(84,i=>fir(i*18,274,43+r()*49+Math.pow(Math.abs(i-40)/40,4)*105,'#10273c'))}
+    ${many(14,i=>fir(i<7?i*33:1440-(i-7)*32,321,97+r()*119,'#081b30'))}
+  </svg>`;
+}
+
+(async () => {
+  const $=id=>document.getElementById(id), storeKey='np.express.1';
+  let audio, sound=false, running=false;
+  const locks=new Set(['boot']);
+  function syncAudio(){
+    if(!audio)return;
+    if(locks.size || !sound)audio.suspend().catch(()=>{});
+    else audio.resume().catch(()=>{});
+  }
+  function lock(reason,on){
+    if(locks.has(reason)===on)return;
+    if(on)locks.add(reason);else locks.delete(reason);
+    $('shell').inert=$('panel').inert=locks.size>0;
+    syncAudio();
+    if(!locks.size && running)portal?.start();
+  }
+  $('shell').inert=true;
+  document.addEventListener('visibilitychange',()=>lock('hidden',document.hidden));
+  lock('hidden',document.hidden);
+  if(portal)await portal.boot(lock);
+  function dateStamp(){
+    const now=new Date();
+    return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  }
+  let temporary=false;
+  function readSave(){
+    try{return JSON.parse(localStorage.getItem(storeKey))||{}}
+    catch{temporary=true;return {}}
+  }
+  const saved=readSave();
+  let locale = ['zh','en'].includes(saved.lang)?saved.lang:(navigator.language.startsWith('zh')?'zh':'en');
+  const t=(zh,en)=>locale==='zh'?zh:en;
+  sound=saved.sound===true;
+  let day=dateStamp(), route='trail';
+  const valid=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(i=>[0,1,2].includes(i))?a:Array(n).fill(0);
+  const score={trail:valid(saved.trail,36),daily:valid(saved.day===day?saved.daily:null,3)};
+  const attempts={trail:valid(saved.attempts?.trail,36),daily:valid(saved.day===day?saved.attempts?.daily:null,3)};
+  function mergeProgress(){
+    const recent=readSave();
+    for(const key of ['trail','daily']){
+      if(key==='daily'&&recent.day!==day)continue;
+      const best=valid(recent[key],score[key].length);
+      const tried=valid(recent.attempts?.[key],score[key].length);
+      for(let i=0;i<best.length;i++){
+        score[key][i]=Math.max(score[key][i],best[i]);
+        attempts[key][i]=Math.max(attempts[key][i],tried[i]);
+      }
+    }
+    return recent;
+  }
+  function save(setting){
+    const recent=mergeProgress();
+    const lang=setting==='lang'||!['zh','en'].includes(recent.lang)?locale:recent.lang;
+    const audioOn=setting==='sound'||typeof recent.sound!=='boolean'?sound:recent.sound;
+    // A background Journey tab may still be on yesterday's date.
+    const keepToday=day!==dateStamp()&&recent.day===dateStamp();
+    const data={...score,attempts:{...attempts},sound:audioOn,lang,day};
+    if(keepToday){
+      data.day=recent.day;data.daily=valid(recent.daily,3);
+      data.attempts.daily=valid(recent.attempts?.daily,3);
+    }
+    try{localStorage.setItem(storeKey,JSON.stringify(data));temporary=false}catch{temporary=true}
+  }
+  const station=()=>Math.max(0,score[route].indexOf(0));
+  let idx=station(), room, selected=[], misses=[], found=false, hint=null, event='start', bad=-1;
+  const icon=(d)=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>';
+  const pad=n=>String(n).padStart(2,'0');
+  function chime(...notes){
+    if(!sound||locks.size)return;
+    try{
+      audio ||= new AudioContext();
+      if(audio.state==='suspended')audio.resume().catch(()=>{});
+      notes.forEach((hz,i)=>{
+        const start=audio.currentTime+i*.11, osc=audio.createOscillator(), gain=audio.createGain();
+        osc.frequency.value=hz;osc.type='sine';osc.connect(gain);gain.connect(audio.destination);
+        gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.08,start+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001,start+.42);
+        osc.start(start);osc.stop(start+.45);
+      });
+    }catch{}
+  }
+  function enter(i){
+    idx=i;
+    selected=[];misses=[];found=false;hint=null;event='start';bad=-1;
+    room=puzzle(route,idx,day);
+    $('sky').innerHTML=panorama(route==='trail'?idx:[7,16,31][idx]);
+    render();
+  }
+  function dailyCheck(){
+    if(day===dateStamp())return false;
+    day=dateStamp();
+    score.daily=[0,0,0];
+    attempts.daily=[0,0,0];
+    save();
+    return true;
+  }
+  function refreshDay(){
+    if(route!=='daily'||!dailyCheck())return false;
+    if($('panel').open)$('panel').close();
+    enter(0);
+    $('live').textContent=t('日期已更新，今天的三道题准备好了','A new day! Here are today’s three puzzles.');
+    return true;
+  }
+  function swap(next){
+    const changed=dailyCheck();
+    if(route===next && !(changed && next==='daily'))return map();
+    route=next;enter(station());
+  }
+  function name(i){return t(['阿枫','咕咕','米粒','灰豆','小雾'],['Maple','Hugo','Pip','Scout','Misty'])[i]}
+  function solutionLabel(group){
+    return t(group.join(' 和 ')+' 号', (group.length===1?'car ':'cars ')+group.join(' & '));
+  }
+  function activeChoice(){
+    return room.choices.findIndex(c=>c.join()===selected.join());
+  }
+  function pick(num){
+    if(found)return;
+    if(selected.includes(num))selected=selected.filter(v=>v!==num);
+    else if(selected.length===room.needed) selected=[num];
+    else selected.push(num);
+    selected.sort((a,b)=>a-b);event='pick';bad=-1;chime(390+num*45);
+    if(misses.includes(activeChoice())){bad=activeChoice();event='miss'}
+    render();
+    $('car'+num).focus({preventScroll:true});
+  }
+  async function verify(){
+    if(found){
+      if(portal)await portal.between(lock);
+      if(refreshDay())return;
+      if(idx===score[route].length-1) return map();
+      chime(523,660);return enter(idx+1);
+    }
+    const choice=activeChoice();
+    if(choice<0)return;
+    if(choice!==room.solution){
+      if(!misses.includes(choice))misses.push(choice);
+      attempts[route][idx]=1;save();
+      bad=choice;event='miss';chime(349,247);
+    } else {
+      found=true;event='win';bad=-1;chime(523,659,784,1046);
+      mergeProgress();
+      const quality=attempts[route][idx]||score[route][idx]===1?1:2;
+      portal?.completed((route==='daily'?day:route)+'/'+idx);
+      score[route][idx]=Math.max(quality,score[route][idx]);
+      save();
+    }
+    render();
+  }
+  function clue(){
+    const left=room.choices.map((c,i)=>i).filter(i=>i!==room.solution&&!misses.includes(i));
+    if(!left.length)return;
+    hint=left.includes(activeChoice())?activeChoice():left[0];
+    attempts[route][idx]=1;save();
+    misses.push(hint);selected=[];event='hint';bad=-1;chime(540,720);render();
+  }
+  function truth(k){return t(k+' 句真话',k+' true '+(k===1?'claim':'claims'))}
+  function train(){
+    const length=242+room.n*156;
+    const el=$('train');el.style.setProperty('--length',length);
+    if(!el.firstElementChild||el.children.length!==room.n+1){
+      el.innerHTML='<div class="loco"><svg viewBox="0 0 242 150" aria-hidden="true"><path fill="#ffdf854d" d="M24 54L-220 30v120L24 65Z"/>'+
+        Array.from({length:5},(_,i)=>'<circle class="puff" cx="55" cy="11" r="15" fill="#faf2e0" style="animation-delay:'+(-.96*i)+'s"/>').join('')+
+        engineArt()+'</svg></div>';
+      for(let n=1;n<=room.n;n++){
+        const b=document.createElement('button');b.id='car'+n;b.onclick=()=>pick(n);el.append(b);
+      }
+    }
+    for(let n=1;n<=room.n;n++){
+      const yes=selected.includes(n),blocked=room.needed===1&&misses.includes(n-1);
+      const state=blocked?'wrong':yes?(found?'found':'chosen'):'idle';
+      const b=$('car'+n);b.disabled=found||blocked;
+      b.setAttribute('aria-label',t(n+' 号车厢','Car '+n));b.setAttribute('aria-pressed',String(yes));
+      if(b.dataset.mode!==state){
+        b.dataset.mode=state;b.className='coach '+state;
+        b.innerHTML='<svg viewBox="0 0 156 150" aria-hidden="true">'+coachArt(n,state)+'</svg>';
+      }
+    }
+  }
+  function render(){
+    document.documentElement.lang=locale;
+    const m=room.notes.length, pair=room.needed===2;
+    $('brand').textContent=t('午夜邮车','Nightpost Express');
+    $('lang').textContent=t('EN','中文');
+    $('sound').innerHTML=icon('M3 9h4l5-4v14l-5-4H3z '+(sound?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6'));
+    $('sound').setAttribute('aria-label',sound?t('关闭音效','Mute'):t('打开音效','Unmute'));
+    $('sound').setAttribute('aria-pressed',sound);
+    $('help').setAttribute('aria-label',t('玩法','How to play'));
+    $('trail').textContent=t('闯关','Journey');
+    $('daily').textContent=t('每日三题','Daily 3');
+    for(const id of ['trail','daily'])$(id).setAttribute('aria-pressed',String(id===route));
+    $('stage').textContent=(route==='trail'?t('车站 ','Station '):day+'  ·  ')+pad(idx+1)+' / '+pad(score[route].length)+'  ▾';
+    $('question').textContent=pair?t('哪两节车厢藏着信？','Which two cars have mail?'):t('信藏在哪节车厢？','Where’s the missing letter?');
+    $('rule').innerHTML=t(m+' 位邮差中，恰好 <b>'+room.k+' 位</b> 说真话','Exactly <b>'+room.k+' of '+m+'</b> clerks '+(room.k===1?'tells':'tell')+' the truth.');
+    $('ticketline').textContent=t('邮差的证词','Witness statements');
+    const w=$('witnesses');
+    w.style.setProperty('--m',m);w.className=m>=4?'dense':'';
+    const show=found?room.solution:(event==='hint'?hint:bad);
+    w.innerHTML=room.notes.map((claim,i)=>{
+      const yes=show>=0 && claim.bits[show]==='1';
+      const label=show<0?t('证词 ','Clue ')+pad(i+1):yes?t('成立 ✓','True ✓'):t('不成立 ×','False ×');
+      return '<article class="ticket '+(show<0?'':yes?'yes':'no')+'"><div class="person">'+portrait(room.crew[i])+
+      '<div><small>'+label+'</small><strong>'+name(room.crew[i])+'</strong></div></div><div class="quote">'+claim[locale]+'</div></article>';
+    }).join('');
+    const group=room.choices[show];
+    const live=$('live');
+    live.className=found?'good':show>=0?'retry':'';
+    if(found){
+      live.textContent=t('✓ 找到了！信在 '+solutionLabel(group)+'，正好有 '+truth(room.k),'✓ Delivered! Mail in '+solutionLabel(group)+' gives exactly '+truth(room.k)+'.');
+    }else if(show>=0){
+      live.textContent=t('假设在 '+solutionLabel(group)+'，有 '+truth(room.counts[show])+'。要恰好 '+room.k+' 句，再试试。','Mail in '+solutionLabel(group)+' gives '+truth(room.counts[show])+'. You need '+room.k+'. Try again.');
+    }else if(selected.length===room.needed){
+      live.textContent=t('你选了 '+solutionLabel(selected)+'，核对一下证词吧','You chose '+solutionLabel(selected)+'. Ready to check?');
+    }else if(pair){
+      live.textContent=selected.length?t('还要再选一节车厢','Pick one more car.'):t('选两节车厢，各藏着一封信','Choose two cars. Each has one letter.');
+    }else{
+      live.textContent=t('读完证词，点选上方一节车厢','Read the clues, then pick a numbered car above.');
+    }
+    $('hint').innerHTML=icon('M9 18v-2a7 7 0 1 1 6 0v2zM10 21h4')+t('提示','Hint');
+    $('hint').disabled=found||misses.length===room.choices.length-1;
+    $('chart').innerHTML=icon('M4 4h16v16H4zM4 10h16M4 15h16M10 4v16')+t('推理表','Notes');
+    $('go').textContent=found?(idx===score[route].length-1?t('查看成绩','View results'):t('下一站','Next stop')):t('核对答案','Check answer');
+    $('go').disabled=!found&&(selected.length<room.needed||bad>=0 ||misses.includes(activeChoice()));
+    train();
+  }
+  function dialog(title,body){
+    $('head').textContent=title;$('detail').innerHTML=body;
+    $('panel').showModal();
+  }
+  function map(){
+    mergeProgress();
+    const a=score[route],done=a.filter(Boolean).length,gold=a.filter(q=>q===2).length;
+    dialog(route==='daily'?t('每日三题','Daily 3')+' · '+day:t('邮路图','Route map'),
+      '<p>'+t('已送达 '+done+' / '+a.length+' 站，独立一次答对 '+gold+' 题。点车站可跳转或重玩。',done+' / '+a.length+' delivered, '+gold+' perfect. Select any stop to play or replay.')+'</p>'+
+      '<div class="map">'+a.map((x,j)=>'<button data-slot="'+j+'" class="'+(x?'passed ':'')+(idx===j?'current':'')+'">'+pad(j+1)+(x===2?' ★':x?' ✓':'')+'</button>').join('')+'</div>'+
+      '<p>'+t('★ 首次就答对且没用提示。每日三题按设备日期更新。','★ First guess, no hints. Daily sets use your device’s date.')+'</p>'+
+      (temporary?'<p role="status">'+t('浏览器未能保存进度，关闭或刷新页面后进度可能丢失。','Progress could not be saved. Closing or reloading this page may lose your progress.')+'</p>':''));
+    $('detail').querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{$('panel').close();enter(+b.dataset.slot)});
+  }
+  function chart(){
+    dialog(t('推理表','Your notebook'),'<p>'+t('每行是一种假设。核对过或获得提示后，才显示各句证词是否成立。','Each row is a possible location. Check a guess or use a hint to see which claims would be true.')+'</p>'+
+      '<table><thead><tr><th>'+t('车厢','Car')+'</th>'+room.crew.map(i=>'<th>'+name(i)+'</th>').join('')+'<th>'+t('真话','True')+'</th></tr></thead><tbody>'+
+      room.choices.map((c,j)=>{
+        const known=found||misses.includes(j);
+        return '<tr class="'+(known?(j===room.solution?'hit':'bad'):'')+'"><th>'+c.join('+')+'</th>'+room.notes.map(x=>'<td>'+(known?(x.bits[j]==='1'?'✓':'×'):'·')+'</td>').join('')+'<th>'+(known?room.counts[j]:'?')+'</th></tr>';
+      }).join('')+'</tbody></table>');
+  }
+  function help(){
+    dialog(t('怎样找到信？','How to play'),
+      '<p>'+t('每位邮差只说了一句话，真假都可能。题目会告诉你，恰好有几个人说真话。','Each clerk makes one claim. The sign tells you exactly how many are telling the truth.')+'</p><p>'+
+      t('假设信在某节车厢，逐句看有几条成立。如果数量和题目相符，就找对了。双信关要选两节不同的车厢，每节一封。','Imagine the letter in a car. Count the claims that would be true. If the count matches, you’ve found it! For two letters, choose two different cars.')+'</p><p>'+
+      t('点击车厢或按数字选车，按回车核对。提示会排除一种错误答案，推理表会记下已核对的结果。','Tap a car or press its number. Press Enter to check. A hint rules out one option. Notes record the results.')+'</p>'+
+      '<button id="ok" class="primary">'+t('明白了','Got it')+'</button>');
+    $('ok').onclick=()=>$('panel').close();
+  }
+  $('lang').onclick=()=>{locale=t('en','zh');save('lang');render()};
+  $('sound').onclick=()=>{sound=!sound;syncAudio();chime(660,880);save('sound');render()};
+  $('help').onclick=help;$('stage').onclick=map;
+  $('go').onclick=verify;$('hint').onclick=clue;$('chart').onclick=chart;
+  $('trail').onclick=()=>swap('trail');$('daily').onclick=()=>swap('daily');
+  document.addEventListener('click',e=>{
+    if(!e.target.closest?.('#shell,#panel'))return;
+    if(locks.size || (!e.target.closest('#trail')&&refreshDay())){
+      e.preventDefault();e.stopImmediatePropagation();
+    }
+  },true);
+  $('panel').onclick=e=>{if(e.target===$('panel')&&e.clientX>0){
+    const b=$('panel').getBoundingClientRect();
+    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('panel').close();
+  }};
+  document.addEventListener('keydown',e=>{
+    if(locks.size||e.ctrlKey||e.altKey||e.metaKey||e.repeat||$('panel').open)return;
+    if((e.key==='Enter'||/^[1-6]$/.test(e.key))&&refreshDay()){e.preventDefault();return}
+    if(/^[1-6]$/.test(e.key)&&+e.key<=room.n){$('car'+e.key).click();e.preventDefault()}
+    if(e.key==='Enter'&&(e.target===document.body||(e.target.classList.contains('coach')&&e.target.getAttribute('aria-pressed')==='true'&&!$('go').disabled))){e.preventDefault();$('go').click()}
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&!locks.size)refreshDay();
+  });
+  enter(idx);
+  $('boarding')?.remove();
+  running=true;lock('boot',false);
+})();
+</script>
+</body>
+</html>
