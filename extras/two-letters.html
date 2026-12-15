@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1b31">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Two Letters, One Lie | A printable logic puzzle with answer</title>
+<meta name="description" content="Four train cars, two missing letters and one lying clerk. Play this free logic puzzle online or print it with a reasoning grid. Includes a hint and a step-by-step answer.">
+<link rel="canonical" href="https://newpapachang-cell.github.io/nightpost-express/extras/two-letters.html">
+<link rel="icon" href="../fox.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Two letters. One lie. Which two cars would you search?">
+<meta property="og:description" content="Test the four clues, print a deduction grid or reveal the solution. A free Nightpost Express puzzle.">
+<meta property="og:image" content="https://newpapachang-cell.github.io/nightpost-express/extras/midnight-transfer.png">
+<meta property="og:image:alt" content="Four train cars and four clerks’ statements in The Midnight Transfer">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14253b;--gold:#ffd18a;--mint:#8be1cd;--cream:#fff1d5;--muted:#bbcce1;--line:#39536c;--title:Georgia,'Songti SC',serif;color-scheme:dark}
+body{margin:0;color:var(--cream);font:16px/1.48 system-ui,'Microsoft YaHei',sans-serif;background:radial-gradient(ellipse at 84% 22%,#203d5a 0,transparent 46rem),#0c1b31}
+header,main,footer{max-width:1100px;margin:auto;width:91%}
+header,footer,.tools,.name,.route,.notes,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+header,footer{justify-content:space-between;border-bottom:1px solid var(--line);padding:14px 0}
+a{color:var(--mint);text-underline-offset:4px}
+button,a,summary{touch-action:manipulation}
+button,summary{cursor:pointer}
+button{font:inherit;font-weight:700;border:none;background:none;color:inherit;padding:0;min-height:44px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:4px;border-radius:3px}
+.name{font:italic bold clamp(18px,3vw,26px) var(--title);text-decoration:none;color:var(--gold);gap:9px}
+.name img{width:38px;height:38px}
+.tools button{font-size:15px;color:var(--mint)}
+.tools button:hover,summary:hover{color:var(--cream)}
+main{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:clamp(24px,6vw,78px);align-items:start;padding:clamp(24px,4vw,56px) 0}
+.route{color:var(--gold);font:700 12px/1.4 system-ui;letter-spacing:.14em;text-transform:uppercase;gap:12px}
+.route::before{content:'✦';font-size:18px}
+.route::after{content:'';flex:auto;height:1px;background:linear-gradient(90deg,#937857,transparent)}
+h1{font:italic 700 clamp(35px,5vw,58px)/1.07 var(--title);margin:8px 0 16px;color:var(--gold);letter-spacing:-.03em}
+:lang(zh) h1,:lang(zh) .name{font-style:normal;letter-spacing:.04em}
+p{margin:0 0 14px}
+#rules{font-size:clamp(16px,1.55vw,19px)}
+.clues{padding:0;list-style:none;background:var(--cream);border-radius:12px;color:var(--ink);margin:20px 0;box-shadow:0 6px 0 #06112452}
+.clues li{display:grid;align-items:center;grid-template-columns:4.2em auto 2.9em;gap:.45em;padding:13px 16px}
+.clues li+li{border-top:1px dashed #bf9d68}
+.clues strong{color:#146464}
+.clues small{font-weight:750;color:#973d21;text-align:right}
+.clues small[data-truth="true"]{color:#116053}
+#game h2{margin:24px 0 13px;font:700 clamp(21px,2.5vw,26px)/1.2 var(--title)}
+#cars{display:grid;gap:12px;grid-template-columns:repeat(4,1fr);padding:2px 2px 11px;border-bottom:3px double #92acc3}
+#cars button{font:700 27px var(--title);background:linear-gradient(#ffeabc,#ffd38c);border:5px solid #a5412e;border-top:7px solid #438c8a;border-radius:8px 8px 3px 3px;position:relative;box-shadow:0 0 0 1px #ffd18a;min-height:53px;color:#122540}
+#cars button::after,#cars button::before{content:'';position:absolute;width:9px;height:9px;bottom:-16px;background:#08121f;border:2px solid #c2a776;border-radius:50%}
+#cars button::before{left:10%}
+#cars button::after{right:10%}
+#cars button[aria-pressed="true"]{background:var(--mint);border-color:#13716a;box-shadow:0 0 0 2px var(--mint)}
+#cars button[aria-pressed="true"] span::before{content:'✓';font:800 13px system-ui;position:absolute;top:0;left:4px}
+.controls{margin-top:17px;flex-wrap:nowrap;gap:14px}
+#check{border-radius:8px;padding:10px 18px;color:var(--ink);background:var(--gold);font-size:16px;flex:auto}
+#check:disabled{background:#344c65;color:#d4e4f1;cursor:default}
+#reset{color:var(--mint);padding-inline:5px}
+#result{margin:10px 0 14px;color:var(--muted);font-size:15px;min-height:1.5em}
+#result[data-win="yes"]{color:var(--mint);font-weight:700}
+details{border-top:1px solid var(--line)}
+summary{font-weight:650;padding:12px 0;color:var(--gold)}
+details p{color:#dfebf7}
+figure{margin:0}
+figure img{width:100%;height:auto;border-radius:10px;box-shadow:0 12px 30px #040b176b;border:1px solid var(--line);display:block}
+figcaption{font-size:15px;color:var(--muted);margin-top:14px}
+.notes{margin:9px 0 0;gap:6px 20px}
+.notes a,footer a{display:inline-block;min-height:44px;padding:10px 0}
+footer{border-top:1px solid var(--line);border-bottom:0;padding-bottom:32px}
+footer a{color:var(--gold);font-weight:650}
+.paper,#mobilePrint,[hidden],html[lang=en] .zh,html[lang=zh-CN] .en{display:none}
+@media(max-width:790px){
+ main{grid-template-columns:1fr;max-width:590px}
+ figure{max-width:405px;margin:0 auto}
+}
+@media(max-width:500px){
+ header{padding:5px 0;gap:2px}
+ .tools{gap:12px}
+ .name{gap:4px}
+ .name img{width:28px;height:28px}
+ .tools button{font-size:14px}
+ .clues li{grid-template-columns:3.4em auto 2.45em;font-size:15px;padding:12px 9px;gap:4px}
+ #cars{gap:8px}
+ #cars button[aria-pressed="true"] span::before{font-size:11px;left:1px}
+ .controls{gap:9px}
+ #check{padding:10px 7px}
+ .tools #print{display:none}
+ #mobilePrint:not([hidden]){display:block;color:var(--mint)}
+}
+@media print{
+ :root{color-scheme:light}
+ body{background:white;color:#111;font:12pt/1.4 Georgia,serif}
+ header,footer,.tools,#game,figure,details,.clues small,.route::before,.route::after{display:none}
+ main,.paper{display:block;width:100%;padding:0}
+ h1,.route,.clues strong{color:#111}
+ h1{font-size:28pt}
+ .clues{background:#fff;border:1px solid #777;box-shadow:none}
+ .clues li{grid-template-columns:5em auto;padding:8px 12px}
+ table{border-collapse:collapse;width:100%;font-size:11pt;table-layout:fixed}
+ caption{text-align:left;margin-bottom:8px}
+ th,td{border:1px solid #777;height:2em}
+ .paper p{margin-top:14px}
+ .paper a{color:#111;font-size:10pt;overflow-wrap:anywhere}
+}
+</style>
+<noscript><style>.tools{display:none}</style></noscript>
+</head>
+<body>
+<header>
+  <a class="name" href="../"><img src="../fox.svg" alt=""><span class="en">Nightpost Express</span><span class="zh">午夜邮车</span></a>
+  <div class="tools">
+    <button id="print"><span class="en">Print worksheet</span><span class="zh">打印题纸</span></button>
+    <button id="toggle"><span class="en" lang="zh-CN">中文</span><span class="zh" lang="en">English</span></button>
+  </div>
+</header>
+<main>
+  <article>
+    <div class="route"><span class="en">The Midnight Transfer</span><span class="zh">午夜转车</span></div>
+    <h1><span class="en">Two letters. One lie.</span><span class="zh">两封信，一句谎话</span></h1>
+    <p id="rules"><span class="en">Two letters are hidden in different cars on a four-car train. Exactly <b>three</b> of these four clerks are telling the truth. Which two cars hold the letters?</span><span class="zh">列车有四节车厢，两封信分别藏在不同的车厢里。四位邮递员中，恰好有<b>三人</b>说真话。你会去哪两节车厢找信？</span></p>
+    <ul class="clues">
+      <li><strong><span class="en">Misty</span><span class="zh">小雾</span></strong><span><span class="en">One letter is in car 1.</span><span class="zh">1 号车厢有一封信。</span></span><small></small></li>
+      <li><strong><span class="en">Pip</span><span class="zh">米粒</span></strong><span><span class="en">One letter is in car 4.</span><span class="zh">4 号车厢有一封信。</span></span><small></small></li>
+      <li><strong><span class="en">Scout</span><span class="zh">灰豆</span></strong><span><span class="en">The car numbers add up to 5.</span><span class="zh">两节车厢的号码加起来是 5。</span></span><small></small></li>
+      <li><strong><span class="en">Hugo</span><span class="zh">咕咕</span></strong><span><span class="en">The cars are next to each other.</span><span class="zh">两节车厢紧挨着。</span></span><small></small></li>
+    </ul>
+    <section id="game" hidden>
+      <h2 id="choose"><span class="en">Pick two cars</span><span class="zh">选择两节车厢</span></h2>
+      <div id="cars" role="group" aria-labelledby="choose" aria-describedby="rules">
+        <button aria-pressed="false"><span>1</span></button><button aria-pressed="false"><span>2</span></button>
+        <button aria-pressed="false"><span>3</span></button><button aria-pressed="false"><span>4</span></button>
+      </div>
+      <div class="controls">
+        <button id="check" disabled><span class="en">Check my pair</span><span class="zh">核对答案</span></button>
+        <button id="reset"><span class="en">Start over</span><span class="zh">重来</span></button>
+      </div>
+      <div role="status" aria-atomic="true" id="result"></div>
+    </section>
+    <details>
+      <summary><span class="en">Give me a hint</span><span class="zh">给我一点提示</span></summary>
+      <p class="en">If neither end car has a letter, both Misty and Pip would be wrong. What happens if just one end car has a letter?</p>
+      <p class="zh">假如两端的车厢都没有信，小雾和米粒就都错了。如果只有一端有信，另两人的话能同时成立吗？</p>
+    </details>
+    <details>
+      <summary><span class="en">Show the answer and reasoning</span><span class="zh">查看答案和推理</span></summary>
+      <p class="en"><b>Cars 1 and 4.</b> If Scout were wrong, all three other clerks would have to be right. But cars 1 and 4 are not neighbors, so that’s impossible. The numbers must add up to 5.</p>
+      <p class="en">That leaves 1 + 4 or 2 + 3. With 2 and 3, both Misty and Pip are wrong. With 1 and 4, only Hugo is wrong. Exactly three clues fit.</p>
+      <p class="zh"><b>答案是 1 号和 4 号。</b>假如灰豆说谎，另外三人就必须都对。可小雾和米粒指定的 1 号与 4 号并不相邻，咕咕也会说错。所以车厢号码之和一定是 5。</p>
+      <p class="zh">只剩 1 和 4、2 和 3 两种可能。选 2 和 3，小雾和米粒都会说错。选 1 和 4，只有咕咕说错，恰好三人说真话。</p>
+    </details>
+    <button type="button" id="mobilePrint" hidden><span class="en">Print worksheet</span><span class="zh">打印空白题纸</span></button>
+    <section class="paper">
+      <table>
+        <caption><span class="en">Mark each clue true or false. Circle the pair with three true clues.</span><span class="zh">逐句判断真假，圈出恰好有三句真话的组合。</span></caption>
+        <thead><tr><th><span class="en">Cars</span><span class="zh">车厢</span></th><th><span class="en">Misty</span><span class="zh">小雾</span></th><th><span class="en">Pip</span><span class="zh">米粒</span></th><th><span class="en">Scout</span><span class="zh">灰豆</span></th><th><span class="en">Hugo</span><span class="zh">咕咕</span></th><th><span class="en">True</span><span class="zh">真话数</span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1 + 2</th><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">1 + 3</th><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">1 + 4</th><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">2 + 3</th><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">2 + 4</th><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">3 + 4</th><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <p><span class="en">My answer ___________________   The liar ___________________</span><span class="zh">我的答案 ___________________   说谎的人 ___________________</span></p>
+      <p>Nightpost Express · <span class="en">Check your answer</span><span class="zh">核对答案</span><br><a href="https://newpapachang-cell.github.io/nightpost-express/extras/two-letters.html">https://newpapachang-cell.github.io/nightpost-express/extras/two-letters.html</a></p>
+    </section>
+  </article>
+  <figure>
+    <a href="./midnight-transfer.png"><img width="1800" height="2700" src="./midnight-transfer.png" alt="Two letters, one lie. A train puzzle with four numbered cars and the four clues listed on this page."></a>
+    <figcaption>
+      <span class="en">Take the puzzle to a friend. The QR code opens the free English walkthrough on Gumroad.</span><span class="zh">把这道英文题带给朋友。扫码可以在 Gumroad 看免费英文解法。</span>
+      <div class="notes">
+        <a href="./midnight-transfer.png" download><span class="en">Save the puzzle card</span><span class="zh">保存题图</span></a>
+        <a href="https://papachang.gumroad.com/the-midnight-transfer" target="_blank" rel="noopener noreferrer"><span class="en">Free walkthrough ↗</span><span class="zh">免费英文解法 ↗</span></a>
+      </div>
+    </figcaption>
+  </figure>
+</main>
+<footer>
+  <a href="../?daily=1"><span class="en">Play today’s three puzzles →</span><span class="zh">挑战每日三题 →</span></a>
+  <a href="./Nightpost-Express-Sampler.pdf"><span class="en">14 printable puzzles with answers</span><span class="zh">14 道英文打印题和答案</span></a>
+  <a href="./"><span class="en">Try a code puzzle</span><span class="zh">试试解码题</span></a>
+</footer>
+<script>
+  const byId = id => document.getElementById(id);
+  const buttons = Array.from(document.querySelectorAll('#cars button'));
+  const verdicts = Array.from(document.querySelectorAll('.clues small'));
+  const lang = new URLSearchParams(location.search).get('lang');
+  const enTitle = document.title, poster = document.querySelector('figure img'), enAlt = poster.alt;
+  let chinese = lang === 'zh' || (lang !== 'en' && /^zh/i.test(navigator.language));
+  let pair = [], checked = false;
+  function render() {
+    const t = (en,zh) => chinese ? zh : en;
+    document.documentElement.lang = t('en','zh-CN');
+    document.title = t(enTitle,'两封信，一句谎话 · 免费推理题、题纸和答案');
+    poster.alt = t(enAlt,'英文双信推理题图，含四节车厢和本页列出的四句证词。');
+    document.querySelector('footer a:last-child').href = './?lang=' + t('en','zh') + '#practice';
+    buttons.forEach((b,i) => b.setAttribute('aria-pressed',String(pair.includes(i+1))));
+    const [a,b] = pair;
+    const checks = [a===1,b===4,a+b===5,b-a===1];
+    const count = checks.filter(Boolean).length;
+    verdicts.forEach((el,i) => {
+      el.textContent = checked ? (checks[i]?t('True','真'):t('False','假')) : '';
+      if(checked) el.dataset.truth = checks[i]; else delete el.dataset.truth;
+    });
+    const status = byId('result');
+    byId('check').disabled = pair.length!==2;
+    let msg = t('Pick a number again to undo your choice.','再次点选同一个号码即可取消。');
+    if(pair.length===1) msg = t('Pick one more car.','再选一节车厢。');
+    if(pair.length===2) msg = t('Cars '+a+' and '+b+' selected.','你选了 '+a+' 号和 '+b+' 号车厢。');
+    if(checked) msg = count===3 ? t('Correct! Only Hugo is lying.','答对了！只有咕咕说了谎。') :
+      t(count+' of the four clues fit. You need three. Try another pair.',count+' 句真话，需要恰好三句。换个组合试试。');
+    status.textContent = msg;
+    status.dataset.win = checked&&count===3 ? 'yes':'no';
+  }
+  buttons.forEach((button,i) => button.onclick = () => {
+    const n = i+1;
+    pair = pair.includes(n) ? pair.filter(x=>x!==n) : pair.length===2 ? [n] : [...pair,n].sort((a,b)=>a-b);
+    checked = false;
+    render();
+  });
+  byId('toggle').onclick = () => {chinese = !chinese; render()};
+  byId('reset').onclick = () => {pair=[];checked=false;render();buttons[0].focus()};
+  byId('check').onclick = () => {checked=true;render()};
+  byId('print').onclick = byId('mobilePrint').onclick = () => window.print();
+  byId('mobilePrint').hidden = false;
+  render();
+  byId('game').hidden = false;
+</script>
+</body>
+</html>

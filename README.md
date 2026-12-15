@@ -33,11 +33,14 @@ Test D first. If the letter were there, only Maple would be right. Once you rule
 - [Journey](https://newpapachang-cell.github.io/nightpost-express/) saves your progress in this browser. Tap a car or press its number and hit Enter. Open **Notes** to compare your guesses.
 - [Station 19](https://newpapachang-cell.github.io/nightpost-express/?station=19) hides **two letters**. Choose two cars and count each claim once for the pair.
 - [Daily 3](https://newpapachang-cell.github.io/nightpost-express/?daily=1) changes at local midnight. Finish all three to copy a spoiler-free score. A ★ means you solved it on your first try without a hint. A ✓ marks another successful delivery.
+- [Two letters, one lie](https://newpapachang-cell.github.io/nightpost-express/extras/two-letters.html) is a four-car logic puzzle with a printable worksheet. Try all six pairs online or compare your reasoning with a friend.
 - [Crack a letter code](https://newpapachang-cell.github.io/nightpost-express/extras/?lang=en#practice) or [take the game offline](https://newpapachang-cell.github.io/nightpost-express/extras/). The printable puzzles are in English.
 
 ## 午夜邮车
 
 **[每日三题](https://newpapachang-cell.github.io/nightpost-express/?daily=1)** · [从第 1 站开始](https://newpapachang-cell.github.io/nightpost-express/?station=1) · [双信挑战](https://newpapachang-cell.github.io/nightpost-express/?station=19) · [免费解码题](https://newpapachang-cell.github.io/nightpost-express/extras/?lang=zh#practice)
+
+[两封信，一句谎话](https://newpapachang-cell.github.io/nightpost-express/extras/two-letters.html?lang=zh)有六种可能。可以线上逐句核对，也可以打印空白推理表，和朋友一起解。
 
 一封信掉在 A、B、C、D 四节车厢中的一节。阿枫说「在 A 或 D」，咕咕说「在 A 或 B」，米粒说「D 里没有信」。恰好两人说真话，你会去哪节车厢找？
 

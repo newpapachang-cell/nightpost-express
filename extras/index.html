@@ -17,6 +17,12 @@
 <script>
   function language(zh) {
     document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    const pairLink=document.getElementById('play-pair');
+    if(pairLink) {
+      pairLink.href='./two-letters.html?lang='+(zh?'zh':'en');
+      document.querySelector('.sheet img').alt=zh?'解码题英文样张，展示怎样用车厢号查找字母。':'A worked example of decoding a letter from the number of the train car.';
+      document.querySelector('.pair-card img').alt=zh?'两封信，一句谎话。四节车厢的英文推理题。':'Two letters, one lie. A logic puzzle set on a four-car train.';
+    }
     document.title = zh ? '免费推理题和下载 · 午夜邮车' : 'Free train logic puzzles and downloads · Nightpost Express';
   }
   const requested = new URLSearchParams(location.search).get('lang');
@@ -171,6 +177,7 @@ footer{border-top:1px solid var(--rule);border-bottom:none;font-size:14px;color:
       <a href="../" class="link play"><span class="en">Play in browser</span><span class="zh">在线玩游戏</span><span aria-hidden="true">→</span></a>
       <div style="display:flex;flex-wrap:wrap;gap:0 22px">
         <a class="text" style="color:var(--mint)" href="#practice"><span class="en">Try one clue puzzle ↓</span><span class="zh">先试一道例题 ↓</span></a>
+        <a id="play-pair" class="text" style="color:var(--mint)" href="./two-letters.html"><span class="en">Two letters, one lie →</span><span class="zh">两封信，一句谎话 →</span></a>
         <a class="text" style="color:var(--mint)" href="../?daily=1"><span class="en">Play today's three →</span><span class="zh">挑战每日三题 →</span></a>
       </div>
     </div>
@@ -200,7 +207,7 @@ footer{border-top:1px solid var(--rule);border-bottom:none;font-size:14px;color:
   </div>
   <section aria-labelledby="sample-title">
   <div class="sample">
-    <a class="sheet" href="./practice.png" aria-labelledby="practice-link"><img width="700" height="905" src="./practice.png" loading="lazy" alt=""></a>
+    <a class="sheet" href="./practice.png" aria-labelledby="practice-link"><img width="700" height="905" src="./practice.png" loading="lazy" alt="A worked example of decoding a letter from the number of the train car."></a>
     <div>
       <div class="tag"><span class="en">Practice page · English</span><span class="zh">英文例题 · 单页样张</span></div>
       <h2 id="sample-title" lang="en">The Lost Letters</h2>
@@ -240,7 +247,7 @@ footer{border-top:1px solid var(--rule);border-bottom:none;font-size:14px;color:
         <small><span class="en">Two letters, four clerks. Includes a hint and solution on Gumroad.</span><span class="zh">两封信，四名邮递员。Gumroad 英文版，附提示和解答。</span></small>
       </div>
       <div class="pair-card">
-        <img src="./midnight-transfer.png" width="66" height="99" alt="" loading="lazy">
+        <img src="./midnight-transfer.png" width="66" height="99" alt="Two letters, one lie. A logic puzzle set on a four-car train." loading="lazy">
         <div><a class="text" href="./midnight-transfer.png" download><span class="en">Save the puzzle card ↓</span><span class="zh">保存双信挑战图 ↓</span></a>
         <small><span class="en">Challenge a friend. Scan the code together for the solution.</span><span class="zh">把英文题图发给朋友，猜完再一起扫码看解答。</span></small></div>
       </div>
@@ -266,6 +273,7 @@ footer{border-top:1px solid var(--rule);border-bottom:none;font-size:14px;color:
   <a class="text" href="../"><span class="en">Play now →</span><span class="zh">马上开玩 →</span></a>
 </footer>
 <script>
+  language(document.documentElement.lang === 'zh-CN');
   document.getElementById('toggle').addEventListener('click', () => language(document.documentElement.lang === 'en'));
   const practice = document.getElementById('practice');
   const cars = practice.querySelectorAll('.cars button');
