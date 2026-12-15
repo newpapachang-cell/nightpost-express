@@ -1,0 +1,146 @@
+name: Check Nightpost public release
+
+"on":
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9,15,21 * * *"
+      timezone: America/Los_Angeles
+
+permissions: {}
+
+concurrency:
+  group: nightpost-public-check
+  cancel-in-progress: false
+
+jobs:
+  public-release:
+    if: >-
+      github.repository == 'newpapachang-cell/nightpost-express' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Compare published files with the triggering commit
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import io
+          import os
+          import re
+          import time
+          import zipfile
+          from html.parser import HTMLParser
+          from http.client import HTTPException
+          from urllib.parse import urljoin, urldefrag
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          from xml.etree import ElementTree
+
+          site = "https://newpapachang-cell.github.io/nightpost-express/"
+          sha = os.environ["GITHUB_SHA"]
+          assert re.fullmatch(r"[0-9a-f]{40}", sha)
+          raw = "https://raw.githubusercontent.com/newpapachang-cell/nightpost-express/" + sha + "/"
+          home = "index.html"
+          extras = "extras/index.html"
+          pair = "extras/two-letters.html"
+          pdf = "extras/Nightpost-Express-Sampler.pdf"
+          archive = "extras/Nightpost-Express.zip"
+          paths = (
+              home, extras, pair, "sitemap.xml", pdf, archive, "fox.svg", "cover.png",
+              "extras/practice.png", "extras/midnight-transfer.png",
+              "extras/preview-wide.mp4", "extras/preview-tall.mp4",
+          )
+          urls = {path: site + path.removesuffix("index.html") for path in paths}
+
+          # Fetch a fixed list only. Never follow links, execute site code, or open a player.
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          opener = build_opener(NoRedirect())
+          def fetch(url):
+              limit = 3 * 1024 * 1024
+              request = Request(url, headers={"Accept-Encoding": "identity", "Cache-Control": "no-cache"})
+              with opener.open(request, timeout=10) as response:
+                  assert response.status == 200 and response.url == url
+                  data = response.read(limit + 1)
+                  assert 0 < len(data) <= limit
+                  return data
+
+          def compare(path):
+              expected = None
+              for delay in (0, 10, 30):
+                  if delay:
+                      time.sleep(delay)
+                  try:
+                      if expected is None:
+                          expected = fetch(raw + path)
+                      actual = fetch(urls[path])
+                  except (OSError, HTTPException, AssertionError) as exc:
+                      failure = type(exc).__name__ + " " + str(getattr(exc, "code", ""))
+                      continue
+                  if actual == expected:
+                      print("Matched", path, len(actual), "bytes")
+                      return actual
+                  failure = "published bytes differ from commit"
+              raise SystemExit(path + " failed after three checks: " + failure)
+
+          files = {path: compare(path) for path in paths}
+          free_help = "https://papachang.gumroad.com/the-midnight-transfer"
+          allowed = set(urls.values()) | {site + "?daily=1"}
+
+          class Links(HTMLParser):
+              def __init__(self, path):
+                  super().__init__()
+                  self.path = path
+                  self.targets = set()
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  assert tag not in ("base", "iframe"), self.path
+                  if tag == "form":
+                      assert attrs.get("method") == "dialog" and "action" not in attrs, self.path
+                  assert tag != "script" or "src" not in attrs, self.path
+                  for key in ("href", "src", "poster"):
+                      if key in attrs:
+                          target = urldefrag(urljoin(urls[self.path], attrs[key]))[0]
+                          assert target in allowed or (self.path != home and target == free_help), self.path
+                          self.targets.add(target)
+
+          def check_html(data, path, markers):
+              text = data.decode("utf-8")
+              assert text.strip().endswith("</html>"), path
+              assert "connect-src 'none'" in text, path
+              assert not re.search(r"GamePix|Nightpost-Interactive|Lost-Letters\.pdf|nightpost-lost-letters|/\*(scripts|styles)\*/", text, re.I), path
+              if path in (home, archive):
+                  assert not re.search(r"gumroad|checkout|payment", text, re.I), path
+              for marker in markers:
+                  assert marker in text, (path, marker)
+              return text
+
+          game_markers = ("const portal=null;", "np.express.1", "function puzzle(", 'id="daily"', 'id="go"')
+          pages = (
+              (home, game_markers + ("?daily=1", "#practice"), {urls[pdf], urls["fox.svg"]}),
+              (extras, ('id="practice"', 'id="play-pair"'), {site, site + "?daily=1", urls[pair], urls[pdf], urls[archive], free_help}),
+              (pair, ('id="cars"', 'id="check"', 'id="print"'), {site + "?daily=1", urls[pdf], urls["extras/midnight-transfer.png"], free_help}),
+          )
+          for path, markers, required in pages:
+              links = Links(path)
+              links.feed(check_html(files[path], path, markers))
+              links.close()
+              assert required <= links.targets, path
+
+          xml = files["sitemap.xml"]
+          assert b"<!DOCTYPE" not in xml.upper()
+          tree = ElementTree.fromstring(xml)
+          listed = {n.text for n in tree.findall("{*}url/{*}loc")}
+          assert listed == {urls[k] for k in (home, extras, pair, pdf)}
+          images = {n.text for n in tree.findall("{*}url/{*}image/{*}loc")}
+          assert images == {urls[k] for k in ("cover.png", "extras/practice.png", "extras/midnight-transfer.png")}
+          assert files[pdf].startswith(b"%PDF-") and files[pdf].rstrip().endswith(b"%%EOF")
+          with zipfile.ZipFile(io.BytesIO(files[archive])) as z:
+              assert z.namelist() == [home] and z.getinfo(home).file_size <= 512 * 1024
+              offline = check_html(z.read(home), archive, game_markers)
+              assert "https://" not in offline and "href=" not in offline
+          print("Verified public release", sha, "including the free sampler and offline game")
+          PY
