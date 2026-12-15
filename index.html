@@ -912,7 +912,9 @@ function panorama(level){
   }
   function dialog(title,body){
     $('head').textContent=title;$('detail').innerHTML=body;
+    $('close').setAttribute('aria-label',t('关闭','Close'));
     $('panel').showModal();
+    $('panel').scrollTop=0;
   }
   function map(){
     mergeProgress();
@@ -933,11 +935,23 @@ function panorama(level){
       }).join('')+'</tbody></table>');
   }
   function help(){
+    // Lettered cars keep the example independent of the numbered puzzles.
+    const example=['A','B','C'].map(car=>{
+      const claims=[car==='A',car!=='C'];
+      const count=claims.filter(Boolean).length;
+      return '<tr'+(count===1?' class="hit"':'')+'><th scope="row">'+car+'</th>'+
+        claims.map(yes=>'<td>'+ (yes?t('真','True'):t('假','False'))+'</td>').join('')+
+        '<td>'+count+'</td></tr>';
+    }).join('');
     dialog(t('怎样找到信？','How to play'),
-      '<p>'+t('每位邮差只说了一句话，真假都可能。题目会告诉你，恰好有几个人说真话。','Each clerk makes one claim. The sign tells you exactly how many are telling the truth.')+'</p><p>'+
-      t('假设信在某节车厢，逐句看有几条成立。如果数量和题目相符，就找对了。双信关要选两节不同的车厢，每节一封。','Imagine the letter in a car. Count the claims that would be true. If the count matches, you’ve found it! For two letters, choose two different cars.')+'</p><p>'+
-      t('点击车厢或按数字选车，按回车核对。提示会排除一种错误答案，推理表会记下已核对的结果。','Tap a car or press its number. Press Enter to check. A hint rules out one option. Notes record the results.')+'</p>'+
-      '<button id="ok" class="primary">'+t('明白了','Got it')+'</button>');
+      '<p>'+t('先看要有几句真话。假设信在某节车厢，逐句判断真假，再数一数真话。','Check how many claims must be true. Try each car in turn and count the claims that fit.')+'</p>'+
+      '<p><b>'+t('例题 · 恰好一句真话','Example · Exactly one true claim')+'</b><br>'+
+      t('阿枫说「信在 A」。咕咕说「信不在 C」。','Maple says “It’s in A.” Hugo says “It’s not in C.”')+'</p>'+
+      '<table><thead><tr>'+[t('车厢','Car'),name(0),name(1),t('真话数','Total')].map(label=>'<th scope="col">'+label+'</th>').join('')+'</tr></thead><tbody>'+example+'</tbody></table>'+
+      '<p>'+t('只有 <b>B</b> 符合。信在 B 时，阿枫说错了，咕咕说对了，正好一句真话。','Only <b>B</b> fits. With the letter in B, Maple is wrong and Hugo is right. That makes one true claim.')+'</p>'+
+      '<p>'+t('<b>双信关</b>要选两节不同的车厢，各藏一封信。把两节车厢放在一起判断，每句证词只算一次。','<b>Two letters?</b> Choose two different cars, one letter in each. Test each claim once against the pair.')+'</p>'+
+      '<p>'+t('点选车厢或按数字键，再点「核对答案」或按回车。提示能排除一种可能，推理表会记下结果。','Tap a car or press its number, then tap Check answer or press Enter. A hint rules out one option. Open Notes to review your guesses.')+'</p>'+
+      '<button id="ok" class="primary">'+t('明白了','Got it')+'</button>'+'<p style="text-align:center;margin-bottom:0"><a style="color:#ffe09c;text-decoration:underline" href="./extras/" target="_blank" rel="noopener">'+t('免费题册、离线版和演示','Free puzzles, offline game and demos')+'</a></p>');
     $('ok').onclick=()=>$('panel').close();
   }
   $('lang').onclick=()=>{locale=t('en','zh');save('lang');render()};
@@ -956,10 +970,14 @@ function panorama(level){
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('panel').close();
   }};
   document.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&e.repeat){e.preventDefault();return}
     if(locks.size||e.ctrlKey||e.altKey||e.metaKey||e.repeat||$('panel').open)return;
     if((e.key==='Enter'||/^[1-6]$/.test(e.key))&&refreshDay()){e.preventDefault();return}
     if(/^[1-6]$/.test(e.key)&&+e.key<=room.n){$('car'+e.key).click();e.preventDefault()}
-    if(e.key==='Enter'&&(e.target===document.body||(e.target.classList.contains('coach')&&e.target.getAttribute('aria-pressed')==='true'&&!$('go').disabled))){e.preventDefault();$('go').click()}
+    if(e.key==='Enter'&&(e.target===document.body||(e.target.classList.contains('coach')&&e.target.getAttribute('aria-pressed')==='true'))){
+      e.preventDefault();
+      if(!$('go').disabled)$('go').click();
+    }
   });
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden&&!locks.size)refreshDay();

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b192e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Free downloads · Nightpost Express</title>
+<meta name="description" content="Print 14 Nightpost Express logic puzzles with solutions, play the game offline or preview a practice page from The Lost Letters.">
+<link rel="icon" href="../fox.svg">
+<script>
+  function language(zh) {
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    document.title = zh ? '免费下载 · 午夜邮车' : 'Free downloads · Nightpost Express';
+  }
+  language(/^zh/i.test(navigator.language));
+</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--night:#0b192e;--cream:#fff0ce;--gold:#ffd58c;--mint:#89e4cf;--ink:#142944;--dim:#c4d4ea;--rule:#f6cd8345;--serif:Georgia,'Times New Roman','Songti SC',SimSun,serif}
+body{margin:0;background:radial-gradient(ellipse at 71% 8%,#203d60,transparent 40rem),var(--night);color:var(--cream);font:16px/1.55 system-ui,'Microsoft YaHei',sans-serif}
+html[lang=en] .zh,html[lang=zh-CN] .en{display:none}
+header,main,footer{margin:auto;width:min(1100px,90%)}
+header,footer,.brand,.link,.actions,.tag{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--rule)}
+.brand{font:italic bold clamp(19px,3vw,26px)/1.2 var(--serif);gap:9px}
+.brand svg{width:40px;height:32px;color:var(--gold)}
+a,button{color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+a:focus-visible,button:focus-visible,video:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+button,.link{min-height:46px;padding:10px 18px;border-radius:8px;font:700 15px/1.3 system-ui,'Microsoft YaHei',sans-serif;justify-content:center}
+button{min-width:72px;color:var(--gold);border:1px solid var(--rule);background:var(--night)}
+button:hover,.link:hover{filter:brightness(1.1);box-shadow:0 0 0 2px var(--gold)}
+.hero,.downloads,.films{display:grid;align-items:center;gap:clamp(24px,4vw,54px)}
+.hero{position:relative;grid-template-columns:1fr 1.1fr;padding:clamp(36px,6vw,76px) 0}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(circle at 7% 14%,#ffd58c 1px,transparent 2px),radial-gradient(circle at 38% 82%,#ffd58c 1px,transparent 2px),radial-gradient(circle at 78% 8%,#ffd58c 1px,transparent 2px),radial-gradient(circle at 45% 26%,#ffd58c 1px,transparent 2px)}
+.tag{font-size:12px;line-height:1.4;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--mint)}
+h1,h2,p,figure{margin:0}
+h1,h2{font-family:var(--serif);line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(40px,4.9vw,61px);letter-spacing:-.045em;margin:12px 0 16px}
+h2{font-size:clamp(28px,3vw,37px);letter-spacing:-.025em}
+html[lang=zh-CN] :is(h1,h2,.brand){font-style:normal;letter-spacing:.03em}
+p{color:var(--dim);margin:12px 0 22px;max-width:47ch}
+.hero p{font-size:clamp(16px,1.7vw,19px);max-width:40ch}
+.link{display:inline-flex;gap:10px;background:var(--gold);color:var(--ink)}
+.link svg{width:19px;height:19px;flex:none}
+.link.play{min-height:49px;padding-inline:25px}
+.postcard{position:relative;border:7px solid #feebc5;box-shadow:0 18px 38px #030e2299;transform:rotate(2deg);margin:0 3% 0 0;background:#feebc5}
+.postcard img,video,.sheet img{display:block;width:100%;height:auto}
+.stamp{position:absolute;right:-5%;bottom:-9%;transform:rotate(-11deg);background:radial-gradient(circle at 4px 4px,#ffedc3 4px,transparent 4.4px) 0 0/8px 8px;padding:5px;filter:drop-shadow(1px 3px 3px #061a33aa)}
+.stamp div{background:#ffedc3;padding:6px}
+.stamp img{width:clamp(52px,6vw,80px);background:#286160;padding:3px;border:2px solid #122d43}
+.downloads{gap:22px;grid-template-columns:1fr 1fr;align-items:stretch}
+.ticket{position:relative;display:flex;flex-direction:column;align-items:flex-start;background:#162e49;border:1px solid #4c6884;padding:clamp(21px,3.1vw,36px);border-radius:14px;overflow:hidden}
+.ticket:before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(-48deg,#cc5b41 0 11px,#fff0ce 11px 21px,#246568 21px 32px,#fff0ce 32px 42px)}
+.ticket .tag{width:100%;padding:3px 0 15px;border-bottom:1px dashed #acc1dc70;margin-bottom:20px;justify-content:space-between}
+.ticket p{flex-grow:1}
+.paper{background:#fff4da;color:var(--ink);border-color:#fff4da}
+.paper p{color:#3b5065}
+.paper .tag{color:#14635e;border-color:#14635e70}
+.paper .link{background:var(--ink);color:var(--cream)}
+.paper a:focus-visible{outline-color:#116463}
+.actions{flex-wrap:wrap;gap:8px 22px}
+.text{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:5px;font-weight:700;font-size:15px}
+.text:hover,.brand:hover{color:var(--mint)}
+.paper .text:hover{color:#116463}
+.sample{display:flex;align-items:center;gap:clamp(24px,5vw,65px);padding:40px clamp(12px,4vw,52px)}
+.sheet{flex:0 0 126px;display:block;transform:rotate(-4deg);box-shadow:0 6px 24px #020d1f98,5px 5px #b9cdda}
+.sheet:hover{transform:rotate(0)}
+.sample h2{margin-top:9px}
+.sample p{max-width:64ch;margin-bottom:4px}
+.sample .text,figcaption a,footer a{color:var(--gold)}
+.screening{border-top:1px solid var(--rule);padding:34px 0 38px}
+.films{align-items:start;grid-template-columns:8fr 3fr;gap:24px;margin-top:22px}
+video{background:#061120;border-radius:10px;aspect-ratio:16/9;border:1px solid var(--rule);object-fit:contain}
+.tall{aspect-ratio:2/3}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim)}
+figcaption .text{font-size:14px}
+footer{border-top:1px solid var(--rule);border-bottom:none;font-size:14px;color:var(--dim)}
+@media(max-width:760px){
+  .hero,.downloads,.films{grid-template-columns:1fr}
+  .hero{gap:28px;padding-bottom:48px}
+  .postcard{width:94%;max-width:490px;margin:auto}
+  .hero p{max-width:none}
+  .sample{padding-inline:0}
+  .films{gap:15px}
+  .films figure:nth-child(2){width:min(100%,340px);justify-self:center}
+  .downloads{gap:18px}
+}
+@media(max-width:480px){
+  header,footer{padding:14px 0}
+  .brand{gap:6px;font-size:18px}
+  .brand svg{width:30px}
+  button{padding:7px 11px;min-width:62px;font-size:14px}
+  .link{width:100%}
+  .actions{justify-content:center;width:100%}
+  .sample{display:grid;grid-template-columns:72px 1fr;gap:18px;padding:32px 3px}
+  .sample div{display:contents}
+  .sample h2,.sample .tag{grid-column:2}
+  .sample .tag{align-self:end}
+  .sample h2{align-self:start;margin:0}
+  .sheet{grid-row:1/3;grid-column:1}
+  .sample p,.sample .text{grid-column:1/-1;margin:0}
+  .tag{font-size:11px;letter-spacing:.1em}
+  .ticket .tag{margin-bottom:15px}
+  footer{font-size:12px}
+}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></symbol>
+</svg>
+<header>
+  <a class="brand" href="../">
+    <svg aria-hidden="true" viewBox="0 0 60 42"><g fill="currentColor"><path d="M0 11h13v4H4zm4 8h9v4H8zm4 8h5v4H12zM60 11H47v4h9zm-4 8h-9v4h5zm-4 8h-5v4h1zM30 0l2 5 5 1-5 2-2 5-2-5-5-2 5-1z"/><rect x="15" y="13" rx="3" width="30" height="22"/></g><path d="M16 15l14 11 14-11M16 33l10-10m18 10L34 23" fill="none" stroke="#16213a" stroke-width="2"/></svg>
+    <span class="en">Nightpost Express</span><span class="zh">午夜邮车</span>
+  </a>
+  <button type="button" id="toggle"><span class="en" lang="zh-CN">中文</span><span class="zh" lang="en">English</span></button>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <div class="tag"><span aria-hidden="true">✦</span><span class="en">Nightpost Express</span><span class="zh">午夜邮车 · 随车邮包</span></div>
+      <h1><span class="en">Free downloads</span><span class="zh">免费下载</span></h1>
+      <p class="en">Which train car holds the missing mail? Try 14 puzzles on paper or take the whole journey offline.</p>
+      <p class="zh">丢失的信藏在哪节车厢？打印 14 道推理题，或下载离线版，走完 36 站。</p>
+      <a href="../" class="link play"><span class="en">Play in browser</span><span class="zh">在线玩游戏</span><span aria-hidden="true">→</span></a>
+    </div>
+    <div class="postcard">
+      <img src="../cover.png" width="1920" height="1080" alt="" fetchpriority="high">
+      <div class="stamp"><div><img src="../fox.svg" width="80" height="80" alt=""></div></div>
+    </div>
+  </section>
+  <div class="downloads">
+    <section class="ticket paper">
+      <div class="tag"><span>01 / PDF</span><span class="en">English · 3 pages</span><span class="zh">英文 · 3 页</span></div>
+      <h2><span class="en">14 printable puzzles</span><span class="zh">14 道纸上推理题</span></h2>
+      <p class="en">Print pages 1 and 2 for a selection of puzzles from the game. Save page 3 for the answers and a walkthrough of the first case.</p>
+      <p class="zh">前两页选自游戏关卡，打印出来就能做。第 3 页有全部答案和第 1 题的推理过程。</p>
+      <div class="actions">
+        <a class="link" href="./Nightpost-Express-Sampler.pdf" download><svg aria-hidden="true"><use href="#download"/></svg><span class="en">Download PDF</span><span class="zh">下载 PDF</span></a>
+        <a class="text" href="./Nightpost-Express-Sampler.pdf"><span class="en">Open PDF</span><span class="zh">在线阅读</span></a>
+      </div>
+    </section>
+    <section class="ticket">
+      <div class="tag"><span>02 / ZIP</span><span class="en">English · Chinese</span><span class="zh">中文 · 英文</span></div>
+      <h2><span class="en">The offline game</span><span class="zh">离线版游戏</span></h2>
+      <p class="en">All 36 stations, with no ads. Unzip the folder on your computer and open <strong>index.html</strong> in your browser to play without Wi-Fi.</p>
+      <p class="zh">完整 36 站，无广告。在电脑上解压 ZIP，用浏览器打开文件夹中的 <strong>index.html</strong>，断网也能玩。</p>
+      <a class="link" href="./Nightpost-Express.zip" download><svg aria-hidden="true"><use href="#download"/></svg><span class="en">Download ZIP</span><span class="zh">下载 ZIP</span></a>
+    </section>
+  </div>
+  <section class="sample">
+    <a class="sheet" href="./practice.png" aria-labelledby="practice-link"><img width="700" height="905" src="./practice.png" loading="lazy" alt=""></a>
+    <div>
+      <div class="tag"><span class="en">Practice page · English</span><span class="zh">英文例题 · 单页样张</span></div>
+      <h2 lang="en">The Lost Letters</h2>
+      <p class="en">Learn how to turn a train car number into a letter. This one-page example keeps all 24 cases in <i>The Lost Letters</i> a mystery.</p>
+      <p class="zh">跟着例题，把车厢号换成字母。样张只演示解法，不透露《遗失的信件》24 道正题的答案。</p>
+      <a class="text" id="practice-link" href="./practice.png"><span class="en">View the practice page →</span><span class="zh">查看完整样张 →</span></a>
+    </div>
+  </section>
+  <section class="screening">
+    <h2><span class="en">See the game in action</span><span class="zh">游戏实录</span></h2>
+    <div class="films">
+      <figure>
+        <video controls playsinline preload="none" src="./preview-wide.mp4" poster="../cover.png" aria-labelledby="wide"></video>
+        <figcaption><span id="wide"><span class="en">Landscape</span><span class="zh">横屏演示</span></span><a class="text" href="./preview-wide.mp4" download><span class="en">Download MP4</span><span class="zh">下载 MP4</span></a></figcaption>
+      </figure>
+      <figure>
+        <video class="tall" controls playsinline preload="metadata" src="./preview-tall.mp4" aria-labelledby="tall"></video>
+        <figcaption><span id="tall"><span class="en">Portrait</span><span class="zh">竖屏演示</span></span><a class="text" href="./preview-tall.mp4" download><span class="en">Download MP4</span><span class="zh">下载 MP4</span></a></figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>Nightpost Express</span>
+  <a class="text" href="../"><span class="en">Play now →</span><span class="zh">马上开玩 →</span></a>
+</footer>
+<script>
+  document.getElementById('toggle').addEventListener('click', () => language(document.documentElement.lang === 'en'));
+  const clips = document.querySelectorAll('video');
+  for (const clip of clips) clip.addEventListener('play', () => {
+    for (const other of clips) if (other !== clip) other.pause();
+  });
+</script>
+</body>
+</html>
