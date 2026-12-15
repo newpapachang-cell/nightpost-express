@@ -251,7 +251,10 @@ th,td{padding:5px;border-bottom:1px solid #b9c6dc29}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 
-#shell[inert] .puff{animation-play-state:paused}#actions #hint[aria-haspopup=dialog]{border-color:var(--aqua);color:var(--aqua)}
+#shell[inert] .puff{animation-play-state:paused}#arrival{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:clamp(6px,1.5vw,20px)}
+#bonusCase{display:inline-flex;align-items:center;min-height:34px;padding:0 3px;font-size:clamp(13px,2svh,19px);font-weight:750;color:var(--gold);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;touch-action:manipulation}
+#bonusCase:focus-visible{outline:2px solid var(--aqua);outline-offset:1px;border-radius:4px}
+#actions #hint[aria-haspopup=dialog]{border-color:var(--aqua);color:var(--aqua)}
 #inviteText{display:block;background:#fff1d1;color:var(--ink);border:1px dashed #b78d57;border-radius:10px;width:100%;padding:12px;resize:none;font:16px/1.42 system-ui;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #inviteText:focus-visible,#practiceLink:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
 #copyInvite{width:100%;margin-top:15px;font-size:17px}
@@ -287,7 +290,7 @@ th,td{padding:5px;border-bottom:1px solid #b9c6dc29}
 <section id="desk">
   <div id="ticketline"></div>
   <div id="witnesses"></div>
-  <div id="live" role="status" aria-live="polite"></div>
+  <div id="arrival"><div id="live" role="status" aria-live="polite"></div></div>
   <div id="actions"><button id="hint"></button><button id="go"></button><button id="chart"></button></div>
 </section>
 </main>
@@ -899,8 +902,14 @@ function panorama(level){
     const group=room.choices[show];
     const live=$('live');
     live.className=found?'good':show>=0?'retry':'';
+    $('bonusCase')?.remove();
     if(found){
-      live.textContent=t('✓ 找到了！信在 '+solutionLabel(group)+'，正好有 '+truth(room.k),'✓ Delivered! Mail in '+solutionLabel(group)+' gives exactly '+truth(room.k)+'.');
+      live.textContent=t('✓ 找到了 · ','✓ Delivered · ')+solutionLabel(group);
+      const bonus=document.createElement('a');
+      bonus.id='bonusCase';bonus.href='./extras/?lang='+locale+'#practice';
+      bonus.target='_blank';bonus.rel='noopener';
+      bonus.textContent=t('免费解码题 ↗','Free code puzzle ↗');
+      $('arrival').append(bonus);
     }else if(show>=0){
       live.textContent=t('假设在 '+solutionLabel(group)+'，有 '+truth(room.counts[show])+'。要恰好 '+room.k+' 句，再试试。','Mail in '+solutionLabel(group)+' gives '+truth(room.counts[show])+'. You need '+room.k+'. Try again.');
     }else if(selected.length===room.needed){
@@ -999,7 +1008,7 @@ function panorama(level){
       '<p>'+t('只有 <b>B</b> 符合。信在 B 时，阿枫说错了，咕咕说对了，正好一句真话。','Only <b>B</b> fits. With the letter in B, Maple is wrong and Hugo is right. That makes one true claim.')+'</p>'+
       '<p>'+t('<b>双信关</b>要选两节不同的车厢，各藏一封信。把两节车厢放在一起判断，每句证词只算一次。','<b>Two letters?</b> Choose two different cars, one letter in each. Test each claim once against the pair.')+'</p>'+
       '<p>'+t('点选车厢或按数字键，再点「核对答案」或按回车。提示能排除一种可能，推理表会记下结果。','Tap a car or press its number, then tap Check answer or press Enter. A hint rules out one option. Open Notes to review your guesses.')+'</p>'+
-      '<button id="ok" class="primary">'+t('明白了','Got it')+'</button>'+'<p style="text-align:center;margin-bottom:0"><a style="color:#ffe09c;text-decoration:underline" href="./extras/" target="_blank" rel="noopener">'+t('免费题册、离线版和演示','Free puzzles, offline game and demos')+'</a></p>');
+      '<button id="ok" class="primary">'+t('明白了','Got it')+'</button>'+'<p style="text-align:center;margin-bottom:0"><a style="color:#ffe09c;text-decoration:underline" href="./extras/?lang='+locale+'" target="_blank" rel="noopener">'+t('免费题册、离线版和演示','Free puzzles, offline game and demos')+'</a></p>');
     $('ok').onclick=()=>$('panel').close();
   }
   $('lang').onclick=()=>{locale=t('en','zh');save('lang');render()};
