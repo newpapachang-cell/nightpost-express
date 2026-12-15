@@ -263,6 +263,7 @@ th,td{padding:5px;border-bottom:1px solid #b9c6dc29}
 <meta property="og:image" content="https://newpapachang-cell.github.io/nightpost-express/cover.png">
 <meta property="og:image:alt" content="Maple the fox with a sealed letter and the midnight train">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Nightpost Express","alternateName":"午夜邮车","description":"Find the missing letters by counting true clues across 36 train stations and three daily puzzles.","url":"https://newpapachang-cell.github.io/nightpost-express/","image":"https://newpapachang-cell.github.io/nightpost-express/cover.png","genre":"Logic puzzle","gamePlatform":"Web browser","inLanguage":["en","zh-CN"],"isAccessibleForFree":true}</script>
 </head>
 <body>
 <main id="shell">
@@ -924,6 +925,14 @@ function panorama(level){
       '<div class="map">'+a.map((x,j)=>'<button data-slot="'+j+'" class="'+(x?'passed ':'')+(idx===j?'current':'')+'">'+pad(j+1)+(x===2?' ★':x?' ✓':'')+'</button>').join('')+'</div>'+
       '<p>'+t('★ 首次就答对且没用提示。每日三题按设备日期更新。','★ First guess, no hints. Daily sets use your device’s date.')+'</p>'+
       (temporary?'<p role="status">'+t('浏览器未能保存进度，关闭或刷新页面后进度可能丢失。','Progress could not be saved. Closing or reloading this page may lose your progress.')+'</p>':''));
+    if(done>0){
+      const extra=document.createElement('a');
+      extra.href='./extras/?lang='+locale+'#practice';
+      extra.target='_blank';extra.rel='noopener';
+      extra.style.cssText='display:block;padding:13px 0;color:#ffe09c;text-align:center;text-decoration:underline;text-underline-offset:3px';
+      extra.textContent=t('免费加题 · 破译一封信 ↗','Bonus puzzle · Decode a letter ↗');
+      $('detail').append(extra);
+    }
     $('detail').querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{$('panel').close();enter(+b.dataset.slot)});
   }
   function chart(){
